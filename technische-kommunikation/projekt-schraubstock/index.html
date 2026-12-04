@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Projekt Schraubstock</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+/* Projektseite: Schriftfeld-Kopf, darunter Reiter je Modul, darunter das eingebettete Modul */
+:root{
+  --bg:#e9ecef; --surface:#fbfcfd; --surface-2:#f1f3f6; --ink:#1b222b; --muted:#5a6573; --line:#cdd3da;
+  --accent:#e2571c; --accent-ink:#ffffff; --accent-soft:#fbe3d8;
+  --f-display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
+  --f-body:"Barlow","Segoe UI",Arial,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+  --r:6px;
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#12161b; --surface:#1a1f26; --surface-2:#222932; --ink:#e6eaee; --muted:#97a2ae; --line:#2e3640;
+  --accent:#ff7a3d; --accent-ink:#1a0d06; --accent-soft:#3a2219; color-scheme:dark}}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.45;
+  display:flex;flex-direction:column;gap:10px;padding:12px 16px}
+button{font:inherit;color:inherit}
+
+/* Schriftfeld */
+.tb{display:grid;grid-template-columns:minmax(0,1fr) auto auto;border:1.5px solid var(--ink);background:var(--surface);border-radius:2px}
+.tb>div{padding:6px 12px;border-left:1px solid var(--ink);display:flex;flex-direction:column;justify-content:center;min-width:0}
+.tb>div:first-child{border-left:0}
+.tb small{font-family:var(--f-display);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:500}
+.tb h1{margin:0;font-family:var(--f-display);font-weight:700;font-size:clamp(24px,3.2vw,34px);line-height:1.05}
+.tb .v{font-family:var(--f-display);font-size:18px;font-weight:600;white-space:nowrap}
+
+/* Reiterleiste */
+.nav{display:flex;gap:10px;align-items:stretch;min-width:0}
+.groups{flex:1;min-width:0;display:flex;gap:12px;overflow-x:auto;scrollbar-width:thin;padding-bottom:2px}
+.grp{display:flex;flex-direction:column;gap:4px;flex:none}
+.grp h2{margin:0;font-family:var(--f-display);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.tabs{display:flex;gap:5px}
+.tab{display:flex;align-items:center;gap:7px;padding:5px 10px 5px 5px;border:1px solid var(--line);border-radius:var(--r);
+  background:var(--surface);cursor:pointer;text-align:left;min-height:42px;transition:border-color .15s,background .15s}
+.tab:hover{border-color:var(--accent)}
+.tab b{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:4px;background:var(--surface-2);
+  font-family:var(--f-mono);font-size:13px;font-weight:600}
+.tab span{font-family:var(--f-display);font-size:15px;font-weight:600;line-height:1.1;white-space:nowrap}
+.tab[aria-selected="true"]{background:var(--accent-soft);border-color:var(--accent)}
+.tab[aria-selected="true"] b{background:var(--accent);color:var(--accent-ink)}
+.tab.planned{opacity:.6;border-style:dashed}
+.step{display:flex;flex-direction:column;gap:6px;justify-content:flex-end}
+.step button{border:1px solid var(--line);background:var(--surface);border-radius:var(--r);padding:0 14px;min-height:42px;
+  font-family:var(--f-display);font-size:15px;font-weight:600;cursor:pointer}
+.step button:hover:not(:disabled){border-color:var(--accent)}
+.step button:disabled{opacity:.4;cursor:default}
+.step .next{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.stepbtns{display:flex;gap:6px}
+
+/* Bühne für das Modul */
+.frame{flex:1;min-height:0;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--surface);position:relative}
+.frame iframe{display:block;width:100%;height:100%;border:0}
+.soon{height:100%;display:grid;place-items:center;padding:24px}
+.soon div{max-width:560px;text-align:center}
+.soon h3{margin:0 0 6px;font-family:var(--f-display);font-size:28px;font-weight:700}
+.soon p{margin:0 0 8px;color:var(--muted)}
+.soon .tag{display:inline-block;font-family:var(--f-mono);font-size:12px;padding:2px 8px;border:1px dashed var(--line);border-radius:999px;color:var(--muted)}
+
+@media (max-width:860px){
+  html,body{height:auto} body{min-height:100svh}
+  .tb{grid-template-columns:minmax(0,1fr) auto}
+  .tb>div:nth-child(2){display:none}
+  .nav{flex-direction:column}
+  .step{flex-direction:row;justify-content:flex-end}
+  .frame{flex:none;height:82svh}
+}
+</style>
+</head>
+<body>
+
+<header class="tb">
+  <div><small>Projekt</small><h1>Schraubstock</h1></div>
+  <div><small>Ausbildungsberuf</small><span class="v">Konstruktionsmechaniker · 1. Lehrjahr</span></div>
+  <div><small>Modul</small><span class="v" id="modNo">–</span></div>
+</header>
+
+<nav class="nav" aria-label="Module des Projekts">
+  <div class="groups" id="groups" role="tablist"></div>
+  <div class="step">
+    <div class="stepbtns">
+      <button type="button" id="prev" title="Vorheriges Modul">← Zurück</button>
+      <button type="button" id="next" class="next" title="Nächstes Modul">Weiter →</button>
+    </div>
+  </div>
+</nav>
+
+<main class="frame" id="frame" aria-live="polite"></main>
+
+<script>
+/* ============================================================
+   Module des Projekts – hier neue Programme eintragen.
+   url: Ordner des Moduls (leer = noch in Vorbereitung)
+   ============================================================ */
+const SHOW_PLANNED = true;   // false: geplante Module für Schüler ausblenden
+
+const GROUPS = [
+  { title: "Baugruppe & Zeichnung", modules: [
+    { id: "baugruppe",   name: "Baugruppe 3D",           url: "baugruppe-3d/",
+      info: "Schraubstock drehen, zerlegen, schneiden und die Spindel bewegen." },
+    { id: "stueckliste", name: "Stückliste",             url: "",
+      info: "Halbzeuge und Normteile im Tabellenbuch nachschlagen und eintragen. Antippen einer Position markiert das Teil im 3D-Modell.", kw: "KW 51" },
+    { id: "gewinde",     name: "Gewinde", full: "Gewindedarstellung",     url: "",
+      info: "Außen-, Innen- und verschraubtes Gewinde am Schraubstock: echtes Gewinde und Zeichnungsdarstellung im Vergleich.", kw: "KW 50/51" },
+    { id: "oberflaechen",name: "Oberflächen", full: "Oberflächenangaben",     url: "",
+      info: "Symbole und Kenngrößen lesen; welches Verfahren erreicht welche Rauheit?", kw: "KW 51 / KW 2" },
+  ]},
+  { title: "Drehen", modules: [
+    { id: "drehmaschine",name: "Drehmaschine", full: "Drehmaschine: Funktionseinheiten und Bewegungen",           url: "",
+      info: "Funktionseinheiten der Drehmaschine: Was dreht sich, was bewegt sich geradlinig? Schnitt-, Vorschub- und Zustellbewegung.", kw: "KW 2" },
+    { id: "schneidkeil", name: "Schneidkeil", full: "Schneidkeil & Winkel am Drehmeißel",   url: "",
+      info: "Frei-, Keil- und Spanwinkel am Schneidkeil und am Drehmeißel verändern und die Wirkung sehen.", kw: "KW 4" },
+    { id: "einstellwerte",name: "Einstellwerte", full: "Einstellwerte & Oberfläche", url: "",
+      info: "Wie Vorschub und Eckenradius die Rautiefe bestimmen (Tabellenbuch S. 347).", kw: "KW 3" },
+    { id: "arbeitsplan-drehen", name: "Arbeitsplan", full: "Arbeitsplan Spindel", url: "",
+      info: "Arbeitsschritte, Werkzeuge und Schnittdaten für die Spindel Pos. 6 planen.", kw: "KW 6" },
+  ]},
+  { title: "Fräsen", modules: [
+    { id: "fraesen",     name: "Fräsen", full: "Fräsverfahren",          url: "",
+      info: "Stirn-, Umfangs- und Stirn-Umfangsfräsen; Gleich- und Gegenlauf.", kw: "KW 7" },
+    { id: "arbeitsplan-fraesen", name: "Arbeitsplan", full: "Arbeitsplan feste Backe", url: "",
+      info: "Arbeitsplan und Prüfplan für die feste Backe Pos. 2.", kw: "KW 9" },
+  ]},
+];
+
+const all = [];
+const groupsEl = document.getElementById("groups");
+GROUPS.forEach(g => {
+  const mods = g.modules.filter(m => SHOW_PLANNED || m.url);
+  if (!mods.length) return;
+  const grp = document.createElement("div"); grp.className = "grp";
+  grp.innerHTML = `<h2>${g.title}</h2><div class="tabs"></div>`;
+  const tabs = grp.querySelector(".tabs");
+  mods.forEach(m => {
+    const n = all.length + 1; m.n = n; all.push(m);
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "tab" + (m.url ? "" : " planned");
+    b.setAttribute("role", "tab"); b.id = "tab-" + m.id; b.title = (m.full || m.name) + (m.url ? "" : " (in Vorbereitung)") + " – " + m.info;
+    b.innerHTML = `<b>${n}</b><span>${m.name}</span>`;
+    b.onclick = () => show(m.id);
+    tabs.appendChild(b); m.btn = b;
+  });
+  groupsEl.appendChild(grp);
+});
+
+const frame = document.getElementById("frame"), modNo = document.getElementById("modNo");
+const prev = document.getElementById("prev"), next = document.getElementById("next");
+let cur = null, iframe = null;
+
+function show(id, push = true) {
+  const m = all.find(x => x.id === id) || all[0];
+  cur = m;
+  all.forEach(x => x.btn.setAttribute("aria-selected", x === m));
+  m.btn.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" });
+  modNo.textContent = `${m.n} / ${all.length}`;
+  prev.disabled = m.n === 1; next.disabled = m.n === all.length;
+  frame.innerHTML = "";
+  iframe = null;
+  if (m.url) {
+    iframe = document.createElement("iframe");
+    iframe.src = m.url; iframe.title = m.full || m.name; iframe.allow = "fullscreen";
+    frame.appendChild(iframe);
+  } else {
+    frame.innerHTML = `<div class="soon"><div><h3>${m.full || m.name}</h3><p>${m.info}</p>
+      <span class="tag">in Vorbereitung${m.kw ? " · " + m.kw : ""}</span></div></div>`;
+  }
+  if (push) history.replaceState(null, "", "#" + m.id);
+}
+prev.onclick = () => cur && cur.n > 1 && show(all[cur.n - 2].id);
+next.onclick = () => cur && cur.n < all.length && show(all[cur.n].id);
+window.addEventListener("hashchange", () => show(location.hash.slice(1), false));
+
+/* Kopplung zwischen Modulen: eine Auswahl (z. B. Position in der Stückliste)
+   wird an das gerade eingebettete Modul weitergereicht. */
+let selectedPos = null;
+window.addEventListener("message", ev => {
+  const d = ev.data || {};
+  if (d.type === "schraubstock:selected") selectedPos = d.pos;
+  if (d.type === "schraubstock:select" && iframe) iframe.contentWindow.postMessage(d, "*");
+});
+
+show(location.hash.slice(1) || all[0].id);
+</script>
+</body>
+</html>

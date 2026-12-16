@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stückliste Schraubstock: Musterlösung</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+:root{
+  --bg:#e9ecef; --surface:#fbfcfd; --surface-2:#f1f3f6; --ink:#1b222b; --muted:#5a6573; --line:#cdd3da;
+  --accent:#e2571c; --accent-ink:#ffffff; --accent-soft:#fbe3d8; --sol:#1f5fbf;
+  --f-display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
+  --f-body:"Barlow","Segoe UI",Arial,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+  --r:6px;
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#12161b; --surface:#1a1f26; --surface-2:#222932; --ink:#e6eaee; --muted:#97a2ae; --line:#2e3640;
+  --accent:#ff7a3d; --accent-ink:#1a0d06; --accent-soft:#3a2219; --sol:#7fb0ff; color-scheme:dark}}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.45;padding:12px 16px}
+.wrap{max-width:980px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+.tb{display:grid;grid-template-columns:minmax(0,1fr) auto;border:1.5px solid var(--ink);background:var(--surface);border-radius:2px}
+.tb>div{padding:6px 12px;border-left:1px solid var(--ink);display:flex;flex-direction:column;justify-content:center;min-width:0}
+.tb>div:first-child{border-left:0}
+.tb small{font-family:var(--f-display);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:500}
+.tb h1{margin:0;font-family:var(--f-display);font-weight:700;font-size:clamp(22px,3vw,30px);line-height:1.05}
+.tb .v{font-family:var(--f-display);font-size:18px;font-weight:600;white-space:nowrap}
+.note{background:var(--surface);border:1px dashed var(--line);border-radius:var(--r);padding:10px 14px}
+.note p{margin:0}
+.tablewrap{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:640px}
+th,th.art{font-family:var(--f-display);font-weight:600;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);
+  text-align:left;padding:8px 10px;border-bottom:1.5px solid var(--ink)}
+td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+tbody tr{cursor:pointer}
+tbody tr:hover td{background:var(--surface-2)}
+tbody tr.sel td{background:var(--accent-soft)}
+.pos{font-family:var(--f-mono);font-weight:600;width:3em}
+.qty{width:3.5em;text-align:center}
+.nm b{display:block;font-weight:600}
+.nm small{color:var(--muted)}
+.art{width:3.5em;text-align:center;font-family:var(--f-mono);font-weight:600;color:var(--sol)}
+.bez{font-family:var(--f-mono);font-weight:500;color:var(--sol)}
+.bez.given{color:var(--ink)}
+.tag{display:inline-block;margin-left:6px;font-family:var(--f-mono);font-size:11px;padding:0 6px;border:1px solid var(--line);border-radius:999px;color:var(--muted);vertical-align:1px}
+.why{display:block;margin-top:3px;font-family:var(--f-body);font-size:13px;color:var(--muted)}
+.foot{font-size:13px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="tb">
+  <div><small>Musterlösung</small><h1>Stückliste Schraubstock</h1></div>
+  <div><small>Gehört zu</small><span class="v">Gesamtzeichnung Schraubstock</span></div>
+</header>
+
+<div class="note"><p><b>So kontrollierst du:</b> Vergleiche jede Zeile mit deiner Stückliste. Blau ist das, was du selbst eintragen solltest. Verbessere Fehler mit einem anderen Stift. Das graue Kürzel zeigt die Aufgabe auf dem Arbeitsblatt.</p></div>
+
+<div class="tablewrap">
+<table>
+  <thead><tr><th>Pos.</th><th class="qty">Menge</th><th>Benennung, Angaben</th><th class="art">Art</th><th>Norm-Kurzbezeichnung / Halbzeug mit Werkstoff</th></tr></thead>
+  <tbody id="body"></tbody>
+</table>
+</div>
+<p class="foot">Art: N = Normteil (wird gekauft), E = Einzelteil (wird aus einem Halbzeug gefertigt). Alle Seitenangaben: Tabellenbuch Metall, 50. Auflage.</p>
+</div>
+
+<script>
+const ROWS = [
+  ["10","2","Zylinderschraube","Innensechskant, M5, l = 10 mm, 8.8","N","Zylinderschraube ISO 4762 - M5 x 10 - 8.8","",""],
+  ["9","1","Zylinderstift","gehärtet, d = 3 mm, l = 29 mm, Stahl Typ A","N","Zylinderstift ISO 8734 - 3 x 30 - A","3","29 mm ist keine Nennlänge (TB S. 257). Bestellbar sind 28 mm und 30 mm. Für d = 3 mm ist 30 mm die größte Länge."],
+  ["8","4","Zylinderstift","gehärtet, d = 6 mm, l = 30 mm, Stahl Typ A","N","Zylinderstift ISO 8734 - 6 x 30 - A","",""],
+  ["7","4","Zylinderschraube","Innensechskant, M6, l = 25 mm, 8.8","N","Zylinderschraube ISO 4762 - M6 x 25 - 8.8","2","TB S. 232"],
+  ["6","1","Spindel","Rund 25 h10, Länge 123, 11SMnPb30+C","E","Rund 25 h10 x 123 - Blankstahl ISO 683-7 - 11SMnPb30+C","5","TB S. 164, Rundstäbe blank"],
+  ["5","1","Führungsplatte","Fertigmaß 30 x 6 x 48, S235JRC+C","E","Flach 32 x 6 x 48 - Blankstahl ISO 683-7 - S235JRC+C","",""],
+  ["4","1","Lagerbock","Vierkant 25, Länge 63, 11SMnPb30+C","E","Quadratisch 25 x 63 - Blankstahl ISO 683-7 - 11SMnPb30+C","",""],
+  ["3","1","Bewegliche Backe","Fertigmaß 30 x 25 x 63, S235JRC+C","E","Flach 32 x 25 x 63 - Blankstahl ISO 683-7 - S235JRC+C","6c","Breite 30 mm gibt es nicht (TB S. 164), nur 28 und 32 mm. 28 mm ist zu schmal, also 32 mm bestellen und abfräsen."],
+  ["2","1","Feste Backe","Fertigmaß 30 x 25 x 63, S235JRC+C","E","Flach 32 x 25 x 63 - Blankstahl ISO 683-7 - S235JRC+C","6c","wie Pos. 3"],
+  ["1","1","Grundplatte","Fertigmaß 60 x 12 x 123, S235JRC+C","E","Flach 63 x 12 x 123 - Blankstahl ISO 683-7 - S235JRC+C","",""],
+];
+const body = document.getElementById("body");
+for (const [pos,qty,name,info,art,bez,aufg,why] of ROWS) {
+  const tr = document.createElement("tr"); tr.dataset.pos = pos;
+  tr.innerHTML = `<td class="pos">${pos}</td><td class="qty">${qty}</td>
+    <td class="nm"><b>${name}</b><small>${info}</small></td>
+    <td class="art">${art}</td>
+    <td><span class="bez${aufg ? "" : " given"}">${bez}</span>${aufg ? `<span class="tag">${aufg}</span>` : ""}${why ? `<span class="why">${why}</span>` : ""}</td>`;
+  tr.onclick = () => {
+    body.querySelectorAll("tr").forEach(r => r.classList.toggle("sel", r === tr));
+    if (window.parent !== window) window.parent.postMessage({ type: "schraubstock:selected", pos }, "*");
+  };
+  body.appendChild(tr);
+}
+</script>
+</body>
+</html>

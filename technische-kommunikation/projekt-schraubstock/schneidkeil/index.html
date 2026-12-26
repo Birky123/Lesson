@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Schneidkeil am Drehmeißel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+/* Aufbau wie der Schneidkeil-Simulator: große Zeichnung links, Regler rechts; auf dem Handy untereinander */
+:root{
+  --bg:#e9ecef; --panel:#fbfcfd; --ink:#1b222b; --muted:#5a6573; --line:#cdd3da;
+  --tool:#c3ccd6; --work:#e9e2d6; --raw:#cfc3ae; --chip:#b8743a;
+  --a:#1c64c8; --b:#d0480f; --g:#23843a; --warn:#b42318;
+  --f-display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
+  --f-body:"Barlow","Segoe UI",Arial,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#12161b; --panel:#1a1f26; --ink:#e6eaee; --muted:#97a2ae; --line:#2e3640;
+  --tool:#465566; --work:#4a4236; --raw:#655943; --chip:#d58f52;
+  --a:#5b9bf0; --b:#f07a44; --g:#4cc068; --warn:#f2685c; color-scheme:dark}}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.4}
+.wrap{max-width:1320px;margin:0 auto;padding:14px 16px 24px}
+header{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 16px;margin-bottom:10px}
+h1{font-family:var(--f-display);font-weight:700;font-size:clamp(26px,3vw,34px);line-height:1.1;margin:0}
+header p{margin:0;color:var(--muted)}
+.grid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:14px;align-items:start}
+.stage{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px;min-width:0}
+svg{display:block;width:100%;height:auto}
+svg text{font-family:var(--f-body);font-size:17px;font-weight:600;fill:var(--ink)}
+svg text.m{fill:var(--muted)}
+svg text.w{font-family:var(--f-display);font-size:28px;font-weight:700}
+svg text.w tspan{font-size:20px}
+.axis{stroke:var(--ink);stroke-width:1.4;stroke-dasharray:22 5 4 5;fill:none}
+.side{display:flex;flex-direction:column;gap:12px;min-width:0}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px}
+.box h2{font-family:var(--f-display);font-size:18px;font-weight:600;margin:0 0 8px}
+.ctl{display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 12px}
+.ctl label{font-weight:600}
+.sym{font-family:var(--f-display);font-weight:700;font-size:22px;display:inline-block;width:1.1em}
+.val{font-family:var(--f-mono);font-size:19px;font-variant-numeric:tabular-nums}
+input[type=range]{grid-column:1/-1;width:100%;height:32px;margin:0}
+#sa{accent-color:var(--a)} #sb{accent-color:var(--b)} #sg{accent-color:var(--g)}
+.eq{font-family:var(--f-mono);font-size:18px;text-align:center;padding-top:8px;border-top:1px solid var(--line);margin-top:4px}
+.ca{color:var(--a)} .cb{color:var(--b)} .cg{color:var(--g)}
+.msg{padding:7px 10px;border-radius:5px;background:var(--bg)}
+.msg+.msg{margin-top:8px}
+.msg.warn b{color:var(--warn)}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+button{font:inherit;font-weight:600;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:5px;padding:7px 11px;min-height:40px;cursor:pointer}
+button:hover{border-color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+.toggles{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px}
+.toggles label{display:flex;gap:8px;align-items:center;cursor:pointer;min-height:32px}
+.toggles input{width:20px;height:20px;accent-color:var(--ink)}
+.note{font-size:14px;color:var(--muted);margin:8px 0 0}
+.hidevals .val,.hidevals .lbl-val,.hidevals .eq{visibility:hidden}
+.hidenames .name{display:none}
+@media (max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}.side{display:contents}.side:first-child>.box{order:3}.box{order:2}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+  <header>
+    <h1>Schneidkeil am Drehmeißel</h1>
+    <p>Stelle Freiwinkel, Keilwinkel und Spanwinkel ein. Zusammen sind es immer 90°.</p>
+  </header>
+
+  <div class="grid">
+    <div class="side">
+    <div class="stage">
+      <svg viewBox="0 0 860 560" role="img" aria-label="Blick auf die Stirnfläche des drehenden Werkstücks, links der Drehmeißel mit Freiwinkel, Keilwinkel und Spanwinkel">
+        <defs>
+          <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink)"/></marker>
+        </defs>
+        <g id="work"></g>
+        <g id="scene"></g>
+        <!-- Draufsicht: zeigt, wo der Blick auf die Stirnfläche herkommt -->
+        <g transform="translate(18,14)">
+          <rect width="300" height="146" rx="4" fill="var(--panel)" stroke="var(--line)"/>
+          <text x="10" y="20" class="m" style="font-size:15px">Draufsicht</text>
+          <rect x="26" y="34" width="34" height="66" fill="var(--tool)" stroke="var(--ink)" stroke-width="1.5"/>
+          <rect x="60" y="48" width="78" height="38" fill="var(--raw)" stroke="var(--ink)" stroke-width="1.5"/>
+          <rect x="138" y="53" width="82" height="28" fill="var(--work)" stroke="var(--ink)" stroke-width="1.5"/>
+          <path d="M138,81 L146,98 L146,132 L166,132 L166,92 Z" fill="var(--tool)" stroke="var(--ink)" stroke-width="1.5" stroke-linejoin="round"/>
+          <line x1="14" y1="67" x2="238" y2="67" class="axis" style="stroke-dasharray:14 4 3 4"/>
+          <line x1="134" y1="118" x2="92" y2="118" stroke="var(--ink)" stroke-width="2" marker-end="url(#arr)"/>
+          <text x="50" y="138" style="font-size:14px">Vorschub</text>
+          <line x1="284" y1="67" x2="246" y2="67" stroke="var(--ink)" stroke-width="2" marker-end="url(#arr)"/>
+          <text x="244" y="54" style="font-size:14px">Blick</text>
+        </g>
+      </svg>
+    </div>
+    <div class="box">
+      <h2>Beispiele</h2>
+      <div class="row" id="presets">
+        <button type="button" data-a="6" data-g="9">Harter Werkstoff</button>
+        <button type="button" data-a="10" data-g="35">Weicher Werkstoff</button>
+        <button type="button" data-a="6" data-g="-6">Wendeschneidplatte</button>
+      </div>
+      <div class="toggles">
+        <label><input type="checkbox" id="tRun" checked> Werkstück dreht sich</label>
+        <label><input type="checkbox" id="tNames" checked> Beschriftung</label>
+        <label><input type="checkbox" id="tHide"> Zahlen verstecken</label>
+      </div>
+      <p class="note">Blick vom Reitstock auf die Stirnfläche des Werkstücks. Die Winkel sind Beispiele und keine Werte aus dem Tabellenbuch. Winkel und Flächen am Drehmeißel: TB S. 349.</p>
+    </div>
+    </div>
+
+    <div class="side">
+      <div class="box">
+        <h2>Winkel einstellen</h2>
+        <div class="ctl"><label for="sa"><span class="sym ca">α</span>Freiwinkel</label><span class="val" id="va"></span>
+          <input type="range" id="sa" min="0" max="20" value="8"></div>
+        <div class="ctl"><label for="sb"><span class="sym cb">β</span>Keilwinkel</label><span class="val" id="vb"></span>
+          <input type="range" id="sb" min="35" max="100" value="70"></div>
+        <div class="ctl"><label for="sg"><span class="sym cg">γ</span>Spanwinkel</label><span class="val" id="vg"></span>
+          <input type="range" id="sg" min="-10" max="35" value="12"></div>
+        <div class="eq" id="eq"></div>
+      </div>
+
+      <div class="box" aria-live="polite">
+        <h2>Was passiert beim Drehen?</h2>
+        <div class="msg" id="mA"></div>
+        <div class="msg" id="mB"></div>
+        <div class="msg" id="mG"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const $=id=>document.getElementById(id), rad=d=>d*Math.PI/180, f=n=>n.toFixed(1);
+  const sa=$('sa'), sb=$('sb'), sg=$('sg');
+  // Werkstück: Mitte M, gedrehter Radius R, Rohteil-Radius R0 (dahinter). Schneide P liegt auf Mitte.
+  const M={x:610,y:300}, R=190, R0=216, P={x:M.x-R,y:M.y};
+  const at=(d,l)=>({x:P.x+d.x*l,y:P.y+d.y*l}), xy=p=>f(p.x)+','+f(p.y);
+  // Richtung ab Schneide: 0° = waagerecht nach links, 90° = senkrecht nach unten
+  const dir=t=>({x:-Math.cos(rad(t)),y:Math.sin(rad(t))});
+
+  $('work').innerHTML=`
+    <circle cx="${M.x}" cy="${M.y}" r="${R0}" fill="var(--raw)" stroke="var(--ink)" stroke-width="1.5"/>
+    <circle cx="${M.x}" cy="${M.y}" r="${R}" fill="var(--work)" stroke="var(--ink)" stroke-width="2.5"/>
+    <g id="rot">
+      ${[0,120,240].map(t=>`<line x1="${M.x}" y1="${M.y-R+8}" x2="${M.x}" y2="${M.y-R+24}" stroke="var(--muted)" stroke-width="5" stroke-linecap="round" transform="rotate(${t+60} ${M.x} ${M.y})"/>`).join('')}
+    </g>
+    <circle cx="${M.x}" cy="${M.y}" r="20" fill="var(--raw)" stroke="var(--ink)" stroke-width="1.5"/>
+    <circle cx="${M.x}" cy="${M.y}" r="9" fill="var(--muted)" stroke="var(--ink)" stroke-width="1.5"/>
+    <line class="axis" x1="${M.x-R+14}" y1="${M.y}" x2="${M.x+R0+22}" y2="${M.y}"/>
+    <line class="axis" x1="${M.x}" y1="${M.y-R0-22}" x2="${M.x}" y2="${M.y+R0+22}"/>
+    <path d="M${M.x+96},${M.y-83} A127,127 0 0 0 ${M.x-96},${M.y-83}" fill="none" stroke="var(--ink)" stroke-width="3" marker-end="url(#arr)"/>
+    <g class="name">
+      <text x="${M.x+14}" y="${M.y-60}">Drehbewegung</text>
+      <text x="${M.x+34}" y="${M.y+34}">Zentrierbohrung</text>
+      <text x="${M.x+34}" y="${M.y+112}">Werkstück</text>
+    </g>`;
+
+  function arc(t1,t2,r,col){
+    if(Math.abs(t2-t1)<.5) return '';
+    const p=at(dir(Math.min(t1,t2)),r), q=at(dir(Math.max(t1,t2)),r);
+    return `<path d="M${xy(p)} A${r},${r} 0 0 0 ${xy(q)}" fill="none" stroke="${col}" stroke-width="4"/>`;
+  }
+  function wlabel(p,z,v,col,anchor){
+    return `<text class="w" x="${f(p.x)}" y="${f(p.y)}" style="fill:${col}" text-anchor="${anchor||'middle'}" dominant-baseline="middle">${z}<tspan class="lbl-val" dx="4">${v}°</tspan></text>`;
+  }
+
+  function draw(){
+    const a=+sa.value, g=+sg.value, b=90-a-g;
+    sb.value=b;
+    const rk=dir(g), fl=dir(90-a), n={x:-Math.sin(rad(g)),y:-Math.cos(rad(g))};
+    let s='';
+
+    // Drehmeißel: Spanfläche, Schaft, Freifläche
+    const HB=170, K=at(rk,170), top=g>0?P.y:K.y, bx=P.x-Math.tan(rad(a))*HB;
+    s+=`<path d="M${xy(P)} L${xy(K)} ${g>0?`L${f(K.x-14)},${top}`:''} L24,${f(top)} L24,${P.y+HB} L${f(bx)},${P.y+HB} Z" fill="var(--tool)" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/>`;
+
+    // Span: läuft über die Spanfläche ab und rollt sich ein
+    const h=30, E=at(rk,g>20?74:92), Eo={x:E.x+n.x*h,y:E.y+n.y*h};
+    const o={x:P.x+n.x*h-M.x,y:P.y+n.y*h-M.y}, od=o.x*rk.x+o.y*rk.y;
+    const t=-od-Math.sqrt(Math.max(0,od*od-(o.x*o.x+o.y*o.y-R0*R0)));
+    const t2=-od+Math.sqrt(Math.max(0,od*od-(o.x*o.x+o.y*o.y-R0*R0)));
+    const te=Math.abs(t)<Math.abs(t2)?t:t2, Q={x:M.x+o.x+rk.x*te,y:M.y+o.y+rk.y*te};
+    const c=(l,u)=>({x:E.x+rk.x*l+n.x*u,y:E.y+rk.y*l+n.y*u});
+    s+=`<path d="M${xy(P)} L${xy(E)} C${xy(c(52,4))} ${xy(c(62,70))} ${xy(c(22,88))} L${xy(c(10,62))} C${xy(c(30,54))} ${xy(c(26,h))} ${xy(Eo)} L${xy(Q)} Z" fill="var(--chip)" stroke="var(--ink)" stroke-width="1.5" stroke-linejoin="round"/>`;
+
+    // Bezugslinien: waagerecht auf Mitte, senkrecht = Tangente am Werkstück
+    s+=`<path d="M${xy(P)} H${P.x-215} M${xy(P)} V${P.y+212}" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="7 6" fill="none"/>`;
+    s+=arc(0,g,150,'var(--g)')+arc(g,90-a,72,'var(--b)')+arc(90-a,90,186,'var(--a)');
+    s+=wlabel(at(dir(g+b/2),108),'β',b,'var(--b)');
+    s+=wlabel({x:P.x-222,y:P.y+(g>=0?Math.max(20,g*1.5):24)},'γ',g,'var(--g)');
+    s+=wlabel({x:P.x-6,y:P.y+230},'α',a,'var(--a)');
+    s+=`<circle cx="${P.x}" cy="${P.y}" r="5" fill="var(--ink)"/>`;
+
+    const sp=c(22,88), ff=at(fl,140);
+    s+=`<g class="name">
+      <text x="${f(sp.x-12)}" y="${f(sp.y+4)}" text-anchor="end">Span</text>
+      <text x="40" y="${P.y+HB-16}">Drehmeißel</text>
+      <path d="M96,${f(top-34)} L${f(K.x+32)},${f(at(rk,138).y)}" stroke="var(--ink)" stroke-width="1.3" fill="none"/>
+      <text x="40" y="${f(top-42)}">Spanfläche</text>
+      <path d="M${P.x-92},${P.y+212} L${xy(ff)}" stroke="var(--ink)" stroke-width="1.3" fill="none"/>
+      <text x="${P.x-98}" y="${P.y+220}" text-anchor="end">Freifläche</text>
+    </g>`;
+    $('scene').innerHTML=s;
+
+    $('va').textContent=a+'°'; $('vb').textContent=b+'°'; $('vg').textContent=g+'°';
+    $('eq').innerHTML=`<span class="ca">${a}°</span> + <span class="cb">${b}°</span> + <span class="cg">${g<0?'('+g+'°)':g+'°'}</span> = 90°`;
+
+    const set=(id,t,x,w)=>{$(id).className='msg'+(w?' warn':'');$(id).innerHTML=`<b>${t}:</b> ${x}`;};
+    if(a===0) set('mA','Freiwinkel 0°','Die Freifläche reibt am Werkstück. Der Drehmeißel schneidet nicht frei.',1);
+    else if(a<=12) set('mA','Freiwinkel α','Die Freifläche berührt das Werkstück nicht. Es gibt wenig Reibung.');
+    else set('mA','Großer Freiwinkel','Sehr wenig Reibung, aber der Schneidkeil wird dünner.');
+    if(b<55) set('mB','Kleiner Keilwinkel','Dringt leicht ein, die Schneide kann aber ausbrechen.');
+    else if(b<80) set('mB','Mittlerer Keilwinkel','Ein Kompromiss: Die Schneide dringt gut ein und hält.');
+    else set('mB','Großer Keilwinkel','Die Schneide ist sehr stabil. Man braucht aber mehr Kraft.');
+    if(g<0) set('mG','Negativer Spanwinkel','Die Schneide schabt eher. Sie ist stabil, die Schnittkraft ist hoch.');
+    else if(g<20) set('mG','Kleiner Spanwinkel','Der Span wird stark umgelenkt. Gut für harte Werkstoffe.');
+    else set('mG','Großer Spanwinkel','Der Span läuft leicht ab. Gut für weiche Werkstoffe.');
+  }
+
+  // Freiwinkel und Spanwinkel verändern den Keilwinkel; der Keilwinkel verändert den Spanwinkel.
+  sa.addEventListener('input',draw); sg.addEventListener('input',draw);
+  sb.addEventListener('input',()=>{sg.value=90-sa.value-sb.value;draw();});
+  $('presets').addEventListener('click',e=>{const d=e.target.dataset;if(d.a){sa.value=d.a;sg.value=d.g;draw();}});
+  $('tHide').addEventListener('change',e=>$('app').classList.toggle('hidevals',e.target.checked));
+  $('tNames').addEventListener('change',e=>$('app').classList.toggle('hidenames',!e.target.checked));
+
+  // Drehung: vom Reitstock aus gesehen gegen den Uhrzeigersinn, an der Schneide also nach unten
+  const run=$('tRun'); let w=0,last=null;
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches) run.checked=false;
+  function tick(now){
+    if(!run.checked){last=null;return;}
+    if(last!==null){w=(w-(now-last)*.05)%360;$('rot').setAttribute('transform',`rotate(${w.toFixed(2)} ${M.x} ${M.y})`);}
+    last=now; requestAnimationFrame(tick);
+  }
+  run.addEventListener('change',()=>requestAnimationFrame(tick));
+  draw(); requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

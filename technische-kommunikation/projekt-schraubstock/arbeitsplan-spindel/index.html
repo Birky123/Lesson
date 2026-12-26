@@ -61,8 +61,8 @@ sub{line-height:0}
   table,tbody{display:block}
   tr{display:grid;grid-template-columns:repeat(4,1fr);gap:8px 10px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;margin-bottom:10px}
   td,tr:last-child td{display:block;border:0;padding:0;grid-column:1/-1}
-  td.nr{display:none}
-  td.num{grid-column:auto;text-align:left}
+  tr td.nr,tr:last-child td.nr{display:none}
+  tr td.num,tr:last-child td.num{grid-column:auto;text-align:left}
   td[data-l]::before{content:attr(data-l);display:block;font-family:var(--f-display);font-size:12px;letter-spacing:.06em;color:var(--muted);font-weight:500}
   td.st{font-weight:600;font-size:16px}
   td.st::before{content:attr(data-n) ". ";font-family:var(--f-mono)}
@@ -92,6 +92,12 @@ sub{line-height:0}
   <div><h3>Schritt 7: Schlichten</h3><dl><dt>Gegeben</dt><dd class="l">v<sub>c</sub> = 45 m/min<br>d = 17 mm = 0,017 m</dd><dt>Gesucht</dt><dd class="l">n in 1/min</dd><dt>Rechnung</dt><dd class="l">n = <span class="bruch"><span>45 m/min</span><span>3,14 · 0,017 m</span></span><br>n = 843 1/min</dd></dl></div>
   <div><h3>Warum ist die Drehzahl beim Schlichten höher?</h3><span class="l">Die Schnittgeschwindigkeit ist höher (45 statt 35 m/min) und der Durchmesser ist kleiner (17 statt 25 mm).</span></div>
 </div>
+<h2>Außendurchmesser vor dem Gewindedrehen</h2>
+<div class="calc">
+  <div><h3>Grenzmaße für M12 außen</h3><dl><dt>Tabellenbuch</dt><dd class="l">S. 225</dd><dt>größtes Maß</dt><dd class="l">11,966 mm</dd><dt>kleinstes Maß</dt><dd class="l">11,701 mm</dd></dl></div>
+  <div><h3>Gewähltes Maß</h3><span class="l">Ø11,8 mm.</span> Auch Ø11,75, Ø11,85 und Ø11,9 liegen zwischen den Grenzmaßen.</div>
+  <div><h3>Warum nicht auf den Kerndurchmesser?</h3><span class="l">Der Kerndurchmesser liegt unten im Gewindegrund (etwa 9,8 mm). Dann ist für die Gewindespitzen kein Werkstoff mehr da.</span></div>
+</div>
 <p class="foot">Seitenangaben: Tabellenbuch Metall, 50. Auflage.</p>
 </div>
 
@@ -100,13 +106,14 @@ const F = "Dreibackenfutter", S = "Dreibackenfutter und mitdrehende Zentrierspit
 // Arbeitsschritt, Spannmittel, Werkzeug, Prüfmittel, vc, n, f, ap; ein * am Anfang heißt: selbst eintragen
 const ROWS = [
   ["Rohling prüfen: Ø25 x 123", "-", "-", "*Messschieber", "-", "-", "-", "-"],
-  ["Stirnfläche am Griff plandrehen", "*" + F, "*Schruppdrehmeißel", "*Sichtprüfung", "35", "891", "0,2", "1,5"],
+  ["Stirnfläche am Griff plandrehen, Kante brechen", "*" + F, "*Schruppdrehmeißel", "*Sichtprüfung", "35", "891", "0,2", "1,5"],
   ["Umspannen, andere Stirnfläche auf Länge 120 plandrehen", "*" + F, "*Schruppdrehmeißel", "*Messschieber", "35", "891", "0,2", "1,5"],
   ["Zentrierbohrung A1,6 x 3,35 bohren", "*" + F, "*Zentrierbohrer", "*Sichtprüfung", "-", "1000", "Hand", "-"],
   ["Umspannen: 80 mm ragen heraus, Zentrierspitze ansetzen", "*" + S, "-", "*Messschieber", "-", "-", "-", "-"],
   ["Bund, Gewinde und Zapfen schruppen", "*" + S, "*Schruppdrehmeißel", "*Messschieber", "*35", "*446", "0,3", "2"],
-  ["Ø16, Ø12 und Ø9,5 -0,1 schlichten", "*" + S, "*Schlichtdrehmeißel", "*Messschieber, Bügelmessschraube", "*45", "*843", "0,1", "0,5"],
-  ["Fasen drehen", "*" + S, "*45°-Drehmeißel", "*Messschieber", "wie 7", "wie 7", "Hand", "-"],
+  ["Schlichten: Ø16, Ø9,5 -0,1 und Gewinde außen <span class=\"l\">Ø11,8</span>", "*" + S, "*Schlichtdrehmeißel", "*Messschieber, Bügelmessschraube", "*45", "*843", "0,1", "0,5"],
+  ["Gewindefreistich DIN 76-A einstechen", "*" + S, "Einstechdrehmeißel", "*Messschieber", "25", "663", "0,05", "-"],
+  ["Fasen drehen: 0,5 x 45° am Zapfen und 45° am Gewinde. Kanten an Ø16 und Ø25 brechen", "*" + S, "*45°-Drehmeißel", "*Messschieber", "wie 7", "wie 7", "Hand", "-"],
   ["Gewinde M12 drehen", "*" + S, "*Gewindedrehmeißel", "Gewindelehrring", "20", "531", "1,75", "0,1"],
   ["Endkontrolle: alle Maße der Zeichnung", "-", "-", "*Messschieber, Bügelmessschraube, Gewindelehrring", "-", "-", "-", "-"],
 ];

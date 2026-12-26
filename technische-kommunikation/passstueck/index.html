@@ -279,6 +279,15 @@
   // Sichtbare Kanten: breite Volllinie. Verdeckte Kanten: schmale Strichlinie, wird nur hinter Flächen gezeichnet.
   const sichtbar = new THREE.MeshBasicMaterial({ color: INK });
   const verdeckt = new THREE.MeshBasicMaterial({ color: INK, depthFunc: THREE.GreaterDepth, depthWrite: false });
+  // Kreise von der Seite gesehen (Höhe 0°) sind waagerechte Linien. Dann richtet sich das Strichmuster nach der Lage im Bild,
+  // sonst füllen sich die Lücken hintereinander liegender Kreise und es sieht nach einer Volllinie aus.
+  const verdecktSchraeg = verdeckt.clone(), verdecktFlach = verdeckt.clone(), rechts = { value: new THREE.Vector3(1, 0, 0) };
+  const PER = 5.2, STR = 3.9;   // Strichlinie: Abstand der Striche und Strichlänge in mm
+  verdecktFlach.onBeforeCompile = sh => {
+    sh.uniforms.rechts = rechts;
+    sh.vertexShader = 'uniform vec3 rechts;\nvarying float vU;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n  vU = dot((modelMatrix * instanceMatrix * vec4(transformed, 1.0)).xyz, rechts);');
+    sh.fragmentShader = 'varying float vU;\n' + sh.fragmentShader.replace('void main() {', `void main() {\n  float t = vU / ${PER.toFixed(2)}; if (abs(t - floor(t + .5)) * ${PER.toFixed(2)} > ${(STR / 2).toFixed(3)}) discard;`);
+  };
   const zyl = new THREE.CylinderGeometry(1, 1, 1, 8), hoch = new THREE.Vector3(0, 1, 0);
   function rohre(list, mat, rad, order) {
     const m = new THREE.InstancedMesh(zyl, mat, list.length), M = new THREE.Matrix4(), q = new THREE.Quaternion();
@@ -290,10 +299,11 @@
     m.frustumCulled = false; m.renderOrder = order; return m;
   }
   // Strichlinie: Muster hängt nur von der Lage ab, damit Striche hintereinander liegender Kanten zusammenfallen
-  const PER = 5.2, STR = 3.9, an = t => Math.abs(t / PER - Math.round(t / PER)) * PER < STR / 2;
+  const an = t => Math.abs(t / PER - Math.round(t / PER)) * PER < STR / 2;
+  const istBogen = ([a, b]) => Math.abs(a[2] - b[2]) < 1e-6 && Math.abs(Math.hypot(a[0], a[1]) - Math.hypot(b[0], b[1])) < 1e-6 && Math.hypot(b[0] - a[0], b[1] - a[1]) < 1;
   function striche(a, b) {
     const d = b.map((v, i) => v - a[i]), len = Math.hypot(...d), out = [];
-    if (Math.abs(a[2] - b[2]) < 1e-6 && Math.abs(Math.hypot(a[0], a[1]) - Math.hypot(b[0], b[1])) < 1e-6 && len < 1) {   // Stück eines Kreises
+    if (istBogen([a, b])) {   // Stück eines Kreises
       const r = Math.hypot(a[0], a[1]), n = Math.round(2 * Math.PI * r / PER / 4) * 4, w = Math.atan2(a[1] + b[1], a[0] + b[0]) / (2 * Math.PI) * n;
       return Math.abs(w - Math.round(w)) < STR / PER / 2 ? [[a, b]] : [];
     }
@@ -307,8 +317,10 @@
   }
   const kanten = (list, g) => {
     if (!list.length) return [];
-    const teile = [rohre(list, sichtbar, .3, 2)], s = list.flatMap(([a, b]) => striche(a, b));
-    if (s.length) teile.push(rohre(s, verdeckt, .19, 1)); teile.forEach(t => g.add(t)); return teile;
+    const teile = [rohre(list, sichtbar, .3, 2)], bogen = list.filter(istBogen);
+    for (const [l, mat] of [[list.filter(k => !istBogen(k)).flatMap(k => striche(...k)), verdeckt], [bogen.flatMap(k => striche(...k)), verdecktSchraeg], [bogen, verdecktFlach]])
+      if (l.length) teile.push(rohre(l, mat, .19, 1));
+    teile.forEach(t => g.add(t)); return teile;
   };
 
   // Schnittflächen mit Schraffur (45°)
@@ -369,13 +381,15 @@
     umlicht.intensity = 1 - .32 * k; licht.intensity = .4 * k; licht.position.copy(b).multiplyScalar(100).addScaledVector(u, 70).addScaledVector(r, -50);
 
     const zeigVerdeckt = an2('tglVerdeckt'), raus = q => schnitt === 1 ? q.sy < 0 : schnitt === 2 && q.sy < 0 && q.sx < 0;
-    verdeckt.visible = zeigVerdeckt;
+    const flach = Math.abs(el) < .01; rechts.value.copy(r);
+    verdeckt.visible = zeigVerdeckt; verdecktSchraeg.visible = zeigVerdeckt && !flach; verdecktFlach.visible = zeigVerdeckt && flach;
     for (const q of viertel) {
       const f = raus(q);
       q.g.visible = !f || weg < 1; q.g.position.set(f && schnitt === 2 ? -110 * weg : 0, f ? -110 * weg : 0, 0);
       q.caps.forEach(c => c.visible = schnitt > 0);
       // Halbschnitt von links: in der Mitte steht nur die Mittellinie, keine Körperkante
       q.capKanten.forEach(c => c.visible = schnitt > 0 && !(schnitt === 2 && q.sy > 0 && (q.sx > 0 || name() === 'Seitenansicht von links')));
+      if (schnitt === 2 && q.sy < 0 && name() === 'Vorderansicht') q.capKanten.forEach(c => c.visible = false);
       if (schnitt === 2 && q.sy > 0 && q.sx > 0) q.caps.forEach(c => c.visible = false);
     }
     if (schnitt === 1) viertel.forEach(q => { if (q.sx > 0 && q.sy < 0) { q.caps.forEach(c => c.visible = false); q.capKanten.forEach(c => c.visible = false); } });

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Passstück-Kontrolle</title>
-<meta name="claude:search" content="Interaktive Lernseite zum Technischen Zeichnen: Ein Passstück schwebt in einer Raumecke, wird aufgeschnitten und auf drei Wände projiziert. Die Wände klappen zur Zeichnung mit Vollschnitt, Halbschnitt und Draufsicht auf. Eine Liste hilft, die eigene Zeichnung selbst zu kontrollieren.">
+<meta name="claude:search" content="Interaktive Lernseite zum Technischen Zeichnen: Ein Passstück als 3D-Strichzeichnung ohne Perspektive. Man dreht es in die Vorderansicht, Seitenansicht oder Draufsicht, blendet verdeckte Kanten ein und aus, schneidet es auf und vergleicht mit der eigenen Zeichnung.">
 <style>
   /* Layout wie der Bauteil-Explorer: Kopf, links Bauteil-Leiste mit Vorschaubildern, rechts helles Zeichenblatt mit 3D-Szene, darunter Werkzeugleiste */
   :root {
@@ -141,131 +141,51 @@
   }
   @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto; } }
 
-  /* Ergänzungen für die Passstück-Kontrolle (Grundlage: Raumecke-Explorer) */
-  nav.teile button { aspect-ratio: auto; padding: 5px 6px 4px; }
-  nav.teile button img, nav.teile button svg { height: 104px; width: 100%; display: block; }
-  nav.teile button .nr { position: static; display: block; font-family: var(--font); font-size: 12.5px; line-height: 1.25; font-weight: 700; color: #202537; }
-  nav.teile button .nr small { display: block; font-weight: 400; font-size: 12px; color: #5b6377; }
+  /* Passstück-Kontrolle (Grundlage: Raumecke-Explorer): ein Bauteil, volle Breite */
+  .page { max-width: 1000px; } .subtitle { max-width: none; }
   [hidden] { display: none !important; }
-  .toolbar button[data-ansicht="unten"]::after { display: none !important; }
-  #blatt { position: absolute; inset: 0; width: 100%; height: 100%; display: block; background: #fff; pointer-events: none; }
-  .toolbar .formen button.active { background: #c81e2e; border-color: #c81e2e; color: #fff; }
-  .kontrolle { background: var(--surface); border: 1px solid var(--card-border); border-radius: 10px; padding: 14px 16px; margin-top: 12px; }
-  .kontrolle h2 { font-size: 18px; margin: 0 0 4px; }
-  .kontrolle p { margin: 0; color: var(--muted); font-size: 14.5px; line-height: 1.45; }
-  .kontrolle ol { list-style: none; margin: 10px 0 0; padding: 0; }
-  .kontrolle ol li { border-top: 1px solid var(--card-border); padding: 7px 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; align-items: center; }
-  .kontrolle button { all: unset; box-sizing: border-box; cursor: pointer; }
-  .kontrolle button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-  .kontrolle .t { padding: 4px 8px; border-left: 4px solid transparent; border-radius: 4px; font-size: 14.5px; line-height: 1.4; }
-  .kontrolle .t b { display: block; font-size: 15px; }
-  .kontrolle .t:hover { background: var(--hover); }
-  .kontrolle li.on .t { border-left-color: #c81e2e; background: rgba(200, 30, 46, .1); }
-  .kontrolle .w { display: flex; gap: 5px; }
-  .kontrolle .w button { min-height: 40px; display: flex; align-items: center; padding: 0 10px; font-size: 13.5px; font-weight: 600; border: 1.5px solid var(--panel-border); border-radius: 7px; }
-  .kontrolle .w [data-m="1"][aria-pressed="true"] { background: #23713f; border-color: #23713f; color: #fff; }
-  .kontrolle .w [data-m="2"][aria-pressed="true"] { background: #c81e2e; border-color: #c81e2e; color: #fff; }
-  .kontrolle .fazit { border-top: 2px solid var(--ink); margin-top: 6px; padding-top: 10px; font-size: 14.5px; }
-  .kontrolle .fazit ul { margin: 4px 0 0; padding-left: 20px; }
-  @media (min-width: 961px) {
-    .page.pruefen { max-width: 1320px; }
-    .pruefen .viewer-col { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); grid-template-rows: auto auto 1fr; column-gap: 18px; }
-    .pruefen .kontrolle { grid-column: 2; grid-row: 1 / span 3; margin-top: 0; max-height: 760px; overflow: auto; }
-  }
-  @media (max-width: 960px) {
-    .pruefen .viewer-wrap { position: sticky; top: 0; z-index: 3; height: 46vh; min-height: 270px; }
-  }
-  @media (min-width: 761px) { .viewer-wrap { height: clamp(400px, calc(100vh - 290px), 640px); } .subtitle { max-width: 110ch; } }
+  .viewer-wrap { height: clamp(380px, calc(100vh - 262px), 760px); }
+  .toolbar button { min-height: 42px; box-sizing: border-box; display: inline-flex; align-items: center; }
+  .toolbar button[data-ansicht]::after { display: none !important; }
+  .toolbar button[data-ansicht].active { border-color: var(--accent) !important; color: var(--accent) !important; box-shadow: none !important; }
+  .toolbar .titel { font-size: 13.5px; color: var(--muted); margin-right: 2px; }
+  #tglVerdeckt { border-color: var(--accent); }
+  .ansicht-label { font-size: 15px; }
   @media (max-width: 760px) {
-    .kontrolle ol li { grid-template-columns: minmax(0, 1fr); }
-    .kontrolle .w { padding-left: 12px; }
-    nav.teile { grid-auto-columns: 118px; }
-    nav.teile button img, nav.teile button svg { height: 66px; }
-    .name-label { font-size: 13px; }
-    .toolbar button { min-height: 40px; box-sizing: border-box; }
+    body { padding-block: 12px; }
+    header { margin-bottom: 10px; } h1 { margin-bottom: 2px; } .subtitle { font-size: 14px; line-height: 1.35; }
+    .viewer-wrap { height: calc(100vh - 340px); height: calc(100svh - 340px); min-height: 300px; }
+    .toolbar { gap: 8px 12px; }
+    .ansicht-label { left: 14px; top: 12px; bottom: auto; }
+    .toolbar .titel { width: 100%; margin-bottom: -4px; }
   }
-  /* Zeichnung: breit : schmal = 2 : 1 */
-  svg .b, svg .d, svg .m, svg .n, svg .h { fill: none; stroke: #202537; }
-  svg .b { stroke-width: .7; stroke-linecap: square; }
-  svg .d { stroke-width: .35; stroke-dasharray: 4 1.2; }
-  svg .m { stroke-width: .35; stroke-dasharray: 8 1 .6 1; }
-  svg .n { stroke-width: .3; }
-  svg .h { stroke-width: .35; }
-  svg .a, svg text { fill: #202537; }
-  svg text { font: 500 5px var(--font); text-anchor: middle; }
-  svg .f { fill: none; stroke: #c81e2e; stroke-width: .35; opacity: 0; }
-  svg .f.hi { opacity: 1; }
-  svg .hi.b { stroke: #c81e2e; stroke-width: 1.3; }
-  svg .hi.d, svg .hi.m, svg .hi.h { stroke: #c81e2e; stroke-width: .8; }
-  svg .hi .n { stroke: #c81e2e; stroke-width: .6; }
-  svg .hi .a, svg .hi text { fill: #c81e2e; }
 </style>
 </head>
 <body>
-<div class="page" id="page">
+<div class="page">
   <header>
     <h1>Passstück-Kontrolle</h1>
-    <p class="subtitle">Kontrolliere deine Zeichnung selbst: Schneide das Passstück auf, sieh dir die drei Ansichten in der Raumecke an und klappe sie auf. Danach vergleichst du Punkt für Punkt mit deinem Blatt.</p>
+    <p class="subtitle">Dreh das Passstück so, wie du es gezeichnet hast. Vergleiche dann jede Kante mit deinem Blatt.</p>
   </header>
-
-  <div class="layout">
-    <nav class="teile" id="teilListe" aria-label="Ansichten"></nav>
-    <div class="viewer-col">
-      <div class="viewer-wrap" id="viewerWrap">
-        <svg id="blatt" role="img" aria-label="Zeichnung des Passstücks" hidden></svg>
-        <div class="name-label" id="nameLabel"></div>
-        <div class="chip ansicht-label" id="ansichtLabel">3D-Ansicht</div>
-        <button class="top-btn" id="resetBtn">Zurücksetzen</button>
-        <div class="chip hint-chip" id="hint">Ziehen zum Drehen · Scrollen zum Zoomen</div>
-      </div>
-
-      <div>
-        <div class="toolbar">
-          <div class="gruppe schritte" role="group" aria-label="Schritt wählen">
-            <button data-step="1" class="active"><span class="nrx">1</span>Bauteil</button>
-            <button data-step="2"><span class="nrx">2</span>Raumecke</button>
-            <button data-step="3"><span class="nrx">3</span>Aufklappen</button>
-            <button data-step="4"><span class="nrx">4</span>Kontrollieren</button>
-          </div>
-          <div class="gruppe" id="grpAnsicht" role="group" aria-label="Blickrichtung wählen">
-            <button data-ansicht="iso" class="active">3D</button>
-            <button data-ansicht="vorne">Vorne</button>
-            <button data-ansicht="oben">Oben</button>
-            <button data-ansicht="links">Links</button>
-            <button data-ansicht="unten">Schräg unten</button>
-          </div>
-          <div class="gruppe regler" id="grpSchnitt">
-            <button id="schneiden">Aufschneiden</button>
-            <input type="range" id="cut" min="0" max="100" value="0" aria-label="Passstück aufschneiden">
-            <output id="cutOut">0 %</output>
-          </div>
-          <div class="gruppe formen" id="grpFormen" role="group" aria-label="Formen zeigen"></div>
-          <div class="gruppe" id="grpEcke" role="group" aria-label="Darstellung" hidden>
-            <button id="tglStrahlen" aria-pressed="true">Projektionslinien</button>
-            <button id="tglPfeile" aria-pressed="true">Blickrichtung</button>
-          </div>
-          <div class="gruppe regler" id="grpTransp" hidden>
-            <label for="transp" style="font-size:13.5px;font-weight:600">Bauteil durchsichtig</label>
-            <input type="range" id="transp" min="0" max="100" value="0">
-            <output id="transpOut">0 %</output>
-          </div>
-          <div class="gruppe regler" id="grpKlappen" hidden>
-            <button id="play">Aufklappen</button>
-            <input type="range" id="fold" min="0" max="100" value="0" aria-label="Wände aufklappen">
-            <output id="foldOut">0 %</output>
-          </div>
-          <div class="gruppe" id="grpBlatt" hidden>
-            <button id="tglOrdnung" aria-pressed="false" disabled>Ordnungslinien</button>
-            <button id="sheet">Blick auf die Zeichnung</button>
-          </div>
-          <div class="gruppe" id="grpPruefen" hidden>
-            <button id="tglMasse" aria-pressed="false">Maße</button>
-            <button id="nachzeichnen">Noch einmal zeichnen</button>
-          </div>
-        </div>
-        <p class="auftrag" id="auftrag"></p>
-      </div>
-      <section class="kontrolle" id="kontrolle" hidden></section>
+  <div class="viewer-wrap" id="viewerWrap">
+    <div class="chip ansicht-label" id="ansichtLabel" aria-live="polite"></div>
+    <button class="top-btn" id="resetBtn">Zurücksetzen</button>
+    <div class="chip hint-chip">Ziehen zum Drehen · Scrollen zum Zoomen</div>
+  </div>
+  <div class="toolbar">
+    <div class="gruppe"><button id="tglVerdeckt" aria-pressed="false">Verdeckte Kanten</button></div>
+    <div class="gruppe" role="group" aria-label="Ansicht">
+      <span class="titel">Ansicht</span>
+      <button data-ansicht="iso">3D</button>
+      <button data-ansicht="vorne">Vorne</button>
+      <button data-ansicht="links">Links</button>
+      <button data-ansicht="oben">Oben</button>
+    </div>
+    <div class="gruppe" role="group" aria-label="Schnitt">
+      <span class="titel">Schnitt</span>
+      <button data-schnitt="0">Ohne</button>
+      <button data-schnitt="1">Vollschnitt</button>
+      <button data-schnitt="2">Halbschnitt</button>
     </div>
   </div>
 </div>
@@ -273,226 +193,27 @@
 <script src="../../lib/three.min.js"></script>
 <script>
 (() => {
-  const $ = id => document.getElementById(id);
-  const wrap = $('viewerWrap');
+  const $ = id => document.getElementById(id), wrap = $('viewerWrap');
   if (!window.THREE) { wrap.insertAdjacentHTML('beforeend', '<div class="meldung">Die 3D-Ansicht konnte nicht geladen werden. Bitte die Seite neu laden.</div>'); return; }
   const H = (r, c) => Math.sqrt(r * r - c * c), clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
-  const ease = (t, a, b) => { t = clamp((t - a) / (b - a)); return t * t * (3 - 2 * t); };
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // ---------- Passstück (mm) ----------
-  // Bauteil: x = rechts, y = nach hinten, z = oben. Bund Ø60 x 20, Schaft Ø50, Bohrung Ø30, Höhe 90,
+  // x = rechts, y = nach hinten, z = oben. Bund Ø60 x 20, Schaft Ø50, Bohrung Ø30, Höhe 90,
   // Durchbruch 20 x 21 (z = 60 bis 81) von vorne nach hinten, Schlüsselflächen 36 breit und 30 hoch.
-  // Halbe Breiten an der Kante des Durchbruchs (x = 10) und der Schlüsselfläche (x = 18):
   const B10 = H(15, 10), S10 = H(25, 10), K10 = H(30, 10), S18 = H(25, 18);
-  const G = 1.5, S = 0.1, L = 6, HO = 9, T = 6;   // Wandabstand 15 mm, mm -> Szeneneinheit, Länge/Höhe/Tiefe
+  const INK = 0x202537;
 
-  const TEILE = {
-    a: { kurz: 'a) Vorderansicht', art: 'Vollschnitt', name: 'a) Vorderansicht im Vollschnitt', kind: 1,
-      p: 'Die vordere Hälfte ist weggeschnitten. Du siehst von vorne auf die Schnittfläche.',
-      c: [
-   ['f-hatch','Schraffur','Links und rechts der Bohrung, schmale Linien unter 45°. Beide Seiten in die gleiche Richtung.'],
-   ['f-bore','Bohrung Ø30','Innen frei. Die Kanten sind jetzt breite Volllinien und keine Strichlinien.'],
-   ['f-ends','Kanten quer durch die Bohrung','Oben und unten geht je eine breite Linie von Kante zu Kante.'],
-   ['f-slot','Durchbruch 20 breit, 21 hoch','Du siehst ihn hinten in der Bohrung: ein Rechteck, 9 mm unter der Oberkante, ohne Schraffur.'],
-   ['f-out','Außenform','Oben Bund Ø60, dann Ø50. Die unteren 30 mm sind nur noch 36 breit.'],
-   ['f-mid','Mittellinie','Schmale Strich-Punktlinie, ragt oben und unten etwas über den Körper hinaus.'],
-   ['','Keine Strichlinien','Verdeckte Kanten lässt du im Schnitt weg.']] },
-    b: { kurz: 'b) Seitenansicht', art: 'Halbschnitt', name: 'b) Seitenansicht von links im Halbschnitt', kind: 2,
-      p: 'Nur ein Viertel ist weggeschnitten. Links bleibt die Ansicht, rechts siehst du den Schnitt.',
-      c: [
-   ['s-mid','Mittellinie trennt die Hälften','Links Ansicht, rechts Schnitt. In der Mitte steht eine Strich-Punktlinie und keine breite Volllinie.'],
-   ['s-hatch','Schraffur nur rechts','Oben ein Stück mit 9 mm Höhe, unten ein Stück mit 60 mm Höhe. Dazwischen ist der Durchbruch, also Luft.'],
-   ['s-notch','Umriss am Durchbruch','Links springt der Umriss nach innen: am Bund um etwa 1,7 mm, am Schaft um etwa 2,1 mm.'],
-   ['s-in','Kanten im Durchbruch','Rechts siehst du die Seitenwand. Ihre innere Kante liegt etwa 11,2 mm neben der Mitte.'],
-   ['s-col','Unterkante vom Bund','Breite Linie links, 20 mm unter der Oberkante. Sie endet an der Mittellinie.'],
-   ['s-flat','Schlüsselfläche','Links unten: 30 mm hoch und etwa 17,3 mm bis zur Mitte. Ganz ist sie 34,7 mm breit.'],
-   ['','Keine Strichlinien','Auch in der linken Hälfte: Die Bohrung siehst du schon rechts im Schnitt.']] },
-    c: { kurz: 'c) Draufsicht', art: 'ohne Schnitt', name: 'c) Draufsicht', kind: 0,
-      p: 'Schaft, Durchbruch und Schlüsselflächen sind von oben verdeckt. Deshalb werden sie Strichlinien.',
-      c: [
-   ['t-vis','Zwei breite Kreise','Ø60 für den Bund und Ø30 für die Bohrung.'],
-   ['t-shaft','Schaft Ø50','Kreis als Strichlinie, denn der Bund verdeckt ihn.'],
-   ['t-slot','Durchbruch','Vier Strichlinien mit 20 mm Abstand, vorne und hinten. Sie gehen von der Bohrung bis fast an den Kreis Ø60.'],
-   ['t-flat','Schlüsselflächen','Zwei Strichlinien mit 36 mm Abstand. Sie enden am Kreis Ø50.'],
-   ['t-mid','Mittellinien','Ein Kreuz aus Strich-Punktlinien durch die Mitte.'],
-   ['','Keine Schraffur','Die Draufsicht ist nicht geschnitten.']] },
-    d: { kurz: 'd) e) Ganzes Blatt', art: 'Maße, Schriftfeld', name: 'd) und e) Maße und Schriftfeld', kind: 0,
-      p: 'Jetzt gehören alle Ansichten zusammen. Deine Maße dürfen an einer anderen Stelle stehen, wenn die Regeln stimmen.',
-      c: [
-   ['x-h','Höhen fluchten','Die Seitenansicht von links steht rechts neben der Vorderansicht, auf gleicher Höhe.'],
-   ['x-b','Breiten fluchten','Die Draufsicht steht genau unter der Vorderansicht.'],
-   ['m-dia','Durchmesser','Ø60, Ø50 und Ø30, immer mit dem Zeichen Ø.'],
-   ['m-h','Höhen','90 gesamt, 20 für den Bund (oder 70 bis zum Bund) und 30 für die Schlüsselflächen.'],
-   ['m-slot','Durchbruch','20 breit. In der Höhe 9 und 21 (oder 9 und 30 von oben).'],
-   ['m-flat','Schlüsselflächen','36 breit. Das Maß (34,7) ist ein Hilfsmaß, deshalb steht es in Klammern.'],
-   ['m-dia m-h m-slot m-flat','Maßlinien','Schmal, 10 mm Abstand zum Körper und 7 mm untereinander. Jedes Maß nur einmal.'],
-   ['','Schriftfeld','Benennung Passstück, Werkstoff 42CrMo4, Maßstab 1:1, dazu Name, Datum und Klasse.']] }
-  };
-  const FEAT = [['bund', 'Bund'], ['schaft', 'Schaft'], ['bohrung', 'Bohrung'], ['durchbruch', 'Durchbruch'], ['flaeche', 'Schlüsselflächen']];
-
-  // ---------- Zeichnung: eine Quelle für Wände und Blatt (u = rechts, v = unten, 0/0 = Mitte) ----------
-  const Z = z => 45 - z;
-  const kreis = r => Array.from({ length: 121 }, (_, i) => [r * Math.cos(i * Math.PI / 60), r * Math.sin(i * Math.PI / 60)]);
-  const P = [[15,0],[18,0],[18,30],[25,30],[25,70],[30,70],[30,90],[15,90]];   // Schnittfläche rechts, (x, z)
-  const prof = s => P.map(([x, z]) => [s * x, Z(z)]);
-  function schraffur(pts) {   // 45°-Linien (u + v = konstant), an der Fläche abgeschnitten
-    const out = [], k = pts.map(p => p[0] + p[1]), st = 3.4;
-    for (let c = Math.ceil(Math.min(...k) / st) * st + .01; c < Math.max(...k); c += st) {
-      const x = [];
-      pts.forEach((a, i) => { const b = pts[(i + 1) % pts.length], ka = k[i], kb = k[(i + 1) % pts.length];
-        if ((ka < c) !== (kb < c)) { const t = (c - ka) / (kb - ka); x.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]); } });
-      x.sort((p, q) => p[0] - q[0]);
-      for (let i = 0; i + 1 < x.length; i += 2) out.push([x[i], x[i + 1]]);
-    }
-    return out;
-  }
-  // [Linienart, Kontrollpunkt, Linienzüge]; b = breit, d = Strichlinie, m = Strich-Punktlinie, h = Schraffur
-  const ln = (c, k, ...zuege) => [c, k, zuege];
-  const DRAW = {
-    a: [ln('m','f-mid',[[0,Z(93)],[0,Z(-3)]]),
-      ln('h','f-hatch',...schraffur(prof(-1))), ln('h','f-hatch',...schraffur(prof(1))),
-      ...[-1, 1].map(s => ln('b','f-out',P.slice(0).reverse().map(([x, z]) => [s * x, Z(z)]))),
-      ln('b','f-bore',[[-15,Z(90)],[-15,Z(0)]]), ln('b','f-bore',[[15,Z(90)],[15,Z(0)]]),
-      ln('b','f-ends',[[-15,Z(90)],[15,Z(90)]]), ln('b','f-ends',[[-15,Z(0)],[15,Z(0)]]),
-      ln('b','f-slot',[[-10,Z(81)],[10,Z(81)],[10,Z(60)],[-10,Z(60)],[-10,Z(81)]])],
-    b: [ln('m','s-mid',[[0,Z(93)],[0,Z(-3)]]),
-      ln('h','s-hatch',...schraffur([[15,Z(90)],[30,Z(90)],[30,Z(81)],[15,Z(81)]])), ln('h','s-hatch',...schraffur([[15,Z(60)],[25,Z(60)],[25,Z(0)],[15,Z(0)]])),
-      ln('b','s-out',[[0,Z(90)],[-30,Z(90)],[-30,Z(81)]]),
-      ln('b','s-notch',[[-30,Z(81)],[-K10,Z(81)],[-K10,Z(70)],[-S10,Z(70)],[-S10,Z(60)],[-25,Z(60)]]),
-      ln('b','s-out',[[-25,Z(60)],[-25,Z(0)],[0,Z(0)]]),
-      ln('b','s-col',[[-K10,Z(70)],[0,Z(70)]]),
-      ln('b','s-flat',[[0,Z(30)],[-S18,Z(30)],[-S18,Z(0)]]),
-      ln('b','s-out',[[0,Z(90)],[30,Z(90)],[30,Z(81)]]),
-      ln('b','s-out',[[15,Z(90)],[15,Z(81)]]), ln('b','s-out',[[15,Z(60)],[15,Z(0)]]),
-      ln('b','s-out',[[25,Z(60)],[25,Z(0)],[0,Z(0)]]),
-      ln('b','s-in',[[30,Z(81)],[B10,Z(81)],[B10,Z(60)],[25,Z(60)]]),
-      ln('b','s-in',[[K10,Z(81)],[K10,Z(70)],[S10,Z(70)],[S10,Z(60)]])],
-    c: [ln('m','t-mid',[[-33,0],[33,0]]), ln('m','t-mid',[[0,-33],[0,33]]),
-      ln('b','t-vis',kreis(30)), ln('b','t-vis',kreis(15)), ln('d','t-shaft',kreis(25)),
-      ...[-1, 1].flatMap(a => [-1, 1].map(b => ln('d','t-slot',[[a*10,b*B10],[a*10,b*K10]]))),
-      ...[-1, 1].map(a => ln('d','t-flat',[[a*18,-S18],[a*18,S18]]))]
-  };
-
-  // ---------- Blatt (SVG) mit Maßen ----------
-  const svg = $('blatt'), D = z => z.map(p => 'M' + p.map(q => q[0].toFixed(2) + ' ' + q[1].toFixed(2)).join('L')).join('');
-  const pfad = ([c, k, z]) => `<path class="${c}" data-k="${k}" d="${D(z)}"/>`;
-  const arr = (x, y, a) => `<path class="a" transform="translate(${x} ${y}) rotate(${a})" d="M0 0L-3.6 -.95V.95Z"/>`;
-  // Maß waagerecht/senkrecht: Kontrollpunkt, zwei Kanten, Lage der Maßlinie, Beginn der Maßhilfslinien, Text
-  const mh = (k, a, b, y, e, t) => { const s = Math.sign(y - e) * 2; return `<g class="dm" data-k="${k}"><path class="n" d="M${a} ${e}V${y+s}M${b} ${e}V${y+s}M${a} ${y}H${b}"/>${arr(a,y,180)}${arr(b,y,0)}<text x="${(a+b)/2}" y="${y-1}">${t}</text></g>`; };
-  const mv = (k, a, b, x, e, t, e2 = e) => { const s = Math.sign(x - e) * 2; return `<g class="dm" data-k="${k}"><path class="n" d="M${e} ${a}H${x+s}M${e2} ${b}H${x+s}M${x} ${a}V${b}"/>${arr(x,a,-90)}${arr(x,b,90)}<text transform="translate(${x-1} ${(a+b)/2}) rotate(-90)">${t}</text></g>`; };
-  const DIM = {
-    a: mh('m-dia',-30,30,Z(107),Z(90),'Ø60') + mh('m-slot',-10,10,Z(100),Z(81),'20')
-      + mv('m-h',Z(90),Z(70),-40,-30,'20') + mv('m-h',Z(30),Z(0),-40,-25,'30',-18) + mv('m-h',Z(90),Z(0),-47,-30,'90',-18)
-      + mh('m-dia',-15,15,Z(-10),Z(0),'Ø30') + mh('m-flat',-18,18,Z(-17),Z(0),'36') + mh('m-dia',-25,25,Z(-24),Z(30),'Ø50'),
-    b: mv('m-slot',Z(90),Z(81),41,30,'9') + mv('m-slot',Z(81),Z(60),41,30,'21',25)
-      + `<g class="dm" data-k="m-flat"><path class="n" d="M${-S18} ${Z(0)}V${Z(-12)}M${-S18} ${Z(-10)}H8"/>${arr(-S18,Z(-10),180)}<text x="-3" y="${Z(-9)}">(34,7)</text></g>`,
-    c: ''
-  };
-  const POS = { a: [0, 0], b: [79, 0], c: [0, 113] };   // Lage der Ansichten auf dem Blatt
-  const flucht = [90, 81, 70, 60, 30, 0].map(z => `<path class="f" data-k="x-h" d="M-31 ${Z(z)}H110"/>`).join('')
-    + [-30, -25, -18, -15, -10, 10, 15, 18, 25, 30].map(x => `<path class="f" data-k="x-b" d="M${x} ${Z(91)}V${113 + H(30, x)}"/>`).join('');
-  const gruppe = (k, [x, y], dim) => `<g class="view" transform="translate(${x} ${y})">${DRAW[k].map(pfad).join('')}${dim ? `<g class="dims">${DIM[k]}</g>` : ''}</g>`;
-  const ganzesBlatt = dim => Object.keys(POS).map(k => gruppe(k, POS[k], dim)).join('');
-
-  // ---------- Grundgerüst (wie Raumecke-Explorer) ----------
-  const C = {
-    ink: '#262d43', neutral: '#d9d2c0', accent: '#b4532a', rot: '#c81e2e',
-    v: '#6fa8dc', d: '#7cc48a', s: '#f0a35e', vT: '#2f6aa3', dT: '#3d8a4e', sT: '#b9671f'
-  };
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-  renderer.setClearColor(0x000000, 0);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 3));
   wrap.insertBefore(renderer.domElement, wrap.firstChild);
-  const lichter = sc => {
-    sc.add(new THREE.AmbientLight(0xffffff, 0.55));
-    const k = new THREE.DirectionalLight(0xffffff, 0.75); k.position.set(4, 6, 5); sc.add(k);
-    const f = new THREE.DirectionalLight(0xffffff, 0.35); f.position.set(-5, -2, -4); sc.add(f);
-    const l = new THREE.DirectionalLight(0xffffff, 0.35); l.position.set(-6, 1, 1); sc.add(l);
-  };
-  const scene = new THREE.Scene(); lichter(scene);
-  const camera = new THREE.PerspectiveCamera(24, 1, 0.1, 500);
+  const scene = new THREE.Scene(), root = new THREE.Group(); root.position.z = -45; scene.add(root);
+  // Parallelprojektion: hinten liegende Kanten werden nicht kleiner
+  const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 1000); camera.matrixAutoUpdate = false;
+  const umlicht = new THREE.AmbientLight(0xffffff, 1), licht = new THREE.DirectionalLight(0xffffff, 0);
+  scene.add(umlicht, licht, licht.target);
 
-  // ---------- Kamera ----------
-  const ISO = { theta: Math.PI / 4, phi: Math.acos(1 / Math.sqrt(3)) };
-  const cam = { target: new THREE.Vector3(), r: 20, theta: ISO.theta, phi: ISO.phi };
-  let tween = null;
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  function placeCamera(c, st, aspect) {
-    const sp = Math.sin(st.phi);
-    c.position.set(st.target.x + st.r * sp * Math.sin(st.theta), st.target.y + st.r * Math.cos(st.phi), st.target.z + st.r * sp * Math.cos(st.theta));
-    c.up.set(-Math.cos(st.phi) * Math.sin(st.theta), sp, -Math.cos(st.phi) * Math.cos(st.theta));
-    c.lookAt(st.target);
-  }
-  function flyTo(to, ms = 650) {
-    const from = { t: cam.target.clone(), r: cam.r, theta: cam.theta, phi: cam.phi };
-    let dT = to.theta - from.theta; dT = Math.atan2(Math.sin(dT), Math.cos(dT));
-    const t0 = performance.now();
-    tween = now => {
-      const k = reduce ? 1 : Math.min(1, (now - t0) / ms);
-      const e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
-      cam.target.lerpVectors(from.t, to.target, e);
-      cam.r = from.r + (to.r - from.r) * e; cam.theta = from.theta + dT * e; cam.phi = from.phi + (to.phi - from.phi) * e;
-      if (k >= 1) tween = null;
-    };
-  }
-  const clampR = r => Math.min(140, Math.max(4, r));
-  const pointers = new Map(); let pinch0 = 0, r0 = 0;
-  const cv = renderer.domElement;
-  cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); pointers.set(e.pointerId, { x: e.clientX, y: e.clientY }); tween = null; wrap.classList.add('dragging');
-    if (pointers.size === 2) { const [a, b] = [...pointers.values()]; pinch0 = Math.hypot(a.x - b.x, a.y - b.y); r0 = cam.r; } });
-  cv.addEventListener('pointermove', e => {
-    if (!pointers.has(e.pointerId)) return;
-    const p = pointers.get(e.pointerId); const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
-    if (pointers.size === 1) { cam.theta -= dx * 0.008; cam.phi = Math.min(Math.PI - 0.001, Math.max(0.001, cam.phi - dy * 0.008)); markView(null); }
-    else if (pointers.size === 2) { const [a, b] = [...pointers.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y); if (pinch0 > 0) cam.r = clampR(r0 * pinch0 / d); }
-  });
-  const up = e => { pointers.delete(e.pointerId); pinch0 = 0; if (!pointers.size) wrap.classList.remove('dragging'); };
-  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
-  cv.addEventListener('wheel', e => { e.preventDefault(); tween = null; cam.r = clampR(cam.r * Math.exp(e.deltaY * 0.001)); }, { passive: false });
-
-
-  // ---------- Hilfsfunktionen ----------
-  function ribbon(segs, n, w) {
-    const pos = []; const N = new THREE.Vector3(...n);
-    for (const [a, b] of segs) {
-      const dir = b.clone().sub(a); const len = dir.length(); if (len < 1e-5) continue; dir.divideScalar(len);
-      const a2 = a.clone().addScaledVector(dir, -w / 2), b2 = b.clone().addScaledVector(dir, w / 2);
-      const side = new THREE.Vector3().crossVectors(N, dir).multiplyScalar(w / 2);
-      const q = [a2.clone().add(side), a2.clone().sub(side), b2.clone().add(side), b2.clone().sub(side)];
-      for (const i of [0, 1, 2, 2, 1, 3]) pos.push(q[i].x, q[i].y, q[i].z);
-    }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); return g;
-  }
-  function lines(pairs, color, opts = {}) {
-    const pos = []; pairs.forEach(([a, b]) => pos.push(a.x, a.y, a.z, b.x, b.y, b.z));
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-    const m = opts.dashed ? new THREE.LineDashedMaterial({ color, dashSize: .18, gapSize: .12, transparent: true, opacity: opts.opacity ?? 1 })
-                          : new THREE.LineBasicMaterial({ color, transparent: true, opacity: opts.opacity ?? 1 });
-    const l = new THREE.LineSegments(g, m); if (opts.dashed) l.computeLineDistances(); return l;
-  }
-  function label(text, color, h = 0.42) {
-    const fs = 64, pad = 8, cnv = document.createElement('canvas'), ctx = cnv.getContext('2d');
-    const font = `700 ${fs}px 'Segoe UI', 'Helvetica Neue', system-ui, sans-serif`;
-    ctx.font = font; cnv.width = Math.ceil(ctx.measureText(text).width) + pad * 2; cnv.height = fs + pad * 2;
-    ctx.font = font; ctx.fillStyle = color; ctx.textBaseline = 'middle'; ctx.fillText(text, pad, cnv.height / 2 + 2);
-    const tex = new THREE.CanvasTexture(cnv); tex.anisotropy = 4;
-    const w = h * cnv.width / cnv.height; const g = new THREE.PlaneGeometry(w, h); g.translate(w / 2, 0, 0);
-    return new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, side: THREE.DoubleSide }));
-  }
-  function wall(w0, w1, h0, h1, color) {
-    const grp = new THREE.Group();
-    const pg = new THREE.PlaneGeometry(w1 - w0, h1 - h0); pg.translate((w0 + w1) / 2, (h0 + h1) / 2, 0);
-    grp.add(new THREE.Mesh(pg, new THREE.MeshBasicMaterial({ color, transparent: true, opacity: .16, side: THREE.DoubleSide, depthWrite: false })));
-    const pairs = [], st = 0.5;
-    for (let x = Math.ceil(w0 / st) * st; x <= w1 + 1e-6; x += st) pairs.push([new THREE.Vector3(x, h0, .002), new THREE.Vector3(x, h1, .002)]);
-    for (let y = Math.ceil(h0 / st) * st; y <= h1 + 1e-6; y += st) pairs.push([new THREE.Vector3(w0, y, .002), new THREE.Vector3(w1, y, .002)]);
-    grp.add(lines(pairs, color, { opacity: .35 }));
-    const v = [[w0, h0], [w1, h0], [w1, h1], [w0, h1], [w0, h0]].map(([x, y]) => new THREE.Vector3(x, y, .004));
-    const fr = []; for (let i = 0; i < 4; i++) fr.push([v[i], v[i + 1]]); grp.add(lines(fr, color));
-    return grp;
-  }
-
-  // ---------- 3D-Körper aus vier Vierteln, damit Voll- und Halbschnitt möglich sind ----------
+  // ---------- Körper aus vier Vierteln (damit Voll- und Halbschnitt möglich sind) ----------
   // Umriss je Schicht im ersten Viertel: Linien und Bögen [r, von, bis] in Grad
   const deg=(y,x)=>Math.atan2(y,x)*180/Math.PI,a18=deg(S18,18),aS=deg(S10,10),aK=deg(K10,10),aB=deg(B10,10);
   const LAYER=[
@@ -501,6 +222,14 @@
    [60,70,[[15,0],[25,0]],[25,0,aS],[[10,S10],[10,B10]],[15,aB,0]],
    [70,81,[[15,0],[30,0]],[30,0,aK],[[10,K10],[10,B10]],[15,aB,0]],
    [81,90,[[15,0],[30,0]],[30,0,90],[[0,30],[0,15]],[15,90,0]]];
+  // waagerechte Flächen: Höhe, Richtung (1 = nach oben), Umriss
+  const DECKEL=[
+   [0,-1,[[15,0],[18,0]],[[18,0],[18,S18]],[25,a18,90],[[0,25],[0,15]],[15,90,0]],
+   [30,-1,[[18,0],[25,0]],[25,0,a18],[[18,S18],[18,0]]],
+   [60,1,[25,aS,90],[[0,25],[0,15]],[15,90,aB],[[10,B10],[10,S10]]],
+   [70,-1,[30,0,aK],[[10,K10],[10,S10]],[25,aS,0],[[25,0],[30,0]]],
+   [81,-1,[30,aK,90],[[0,30],[0,15]],[15,90,aB],[[10,B10],[10,K10]]],
+   [90,1,[[15,0],[30,0]],[30,0,90],[[0,30],[0,15]],[15,90,0]]];
   const arc=(r,a,b)=>{const n=Math.max(1,Math.ceil(Math.abs(b-a)/3));return Array.from({length:n+1},(_,i)=>{const w=(a+(b-a)*i/n)*Math.PI/180;return [r*Math.cos(w),r*Math.sin(w)]})};
   const quarter=(sx,sy)=>{
     const pos=[],nor=[];
@@ -512,20 +241,21 @@
       o.forEach(i=>{pos.push(...p[i]);nor.push(...n[i])});
     };
     for(const [z0,z1,...segs] of LAYER){
-      const out=[];
       for(const s of segs){
         const bow=s.length===3,pts=bow?arc(...s):s;
         for(let i=0;i<pts.length-1;i++){
-          const a=pts[i],b=pts[i+1];out.push(a);
+          const a=pts[i],b=pts[i+1];
+          if(!bow&&((a[0]===0&&b[0]===0)||(a[1]===0&&b[1]===0)))continue; // Trennflächen zwischen den Vierteln weglassen
           let na,nb;
           if(bow){const q=s[0]===15?-1/15:1/s[0];na=[a[0]*q,a[1]*q,0];nb=[b[0]*q,b[1]*q,0]}
           else{const L=Math.hypot(b[0]-a[0],b[1]-a[1]);na=nb=[(b[1]-a[1])/L,-(b[0]-a[0])/L,0]}
           tri([[...a,z0],[...b,z0],[...b,z1]],[na,nb,nb]);tri([[...a,z0],[...b,z1],[...a,z1]],[na,nb,na]);
         }
       }
-      const c=out.map(p=>new THREE.Vector2(...p));
-      for(const t of THREE.ShapeUtils.triangulateShape(c,[]))for(const [z,n] of [[z0,-1],[z1,1]])
-        tri(t.map(i=>[...out[i],z]),[[0,0,n],[0,0,n],[0,0,n]]);
+    }
+    for(const [z,n,...segs] of DECKEL){
+      const out=segs.flatMap(s=>(s.length===3?arc(...s):s).slice(0,-1));
+      for(const t of THREE.ShapeUtils.triangulateShape(out.map(p=>new THREE.Vector2(...p)),[]))tri(t.map(i=>[...out[i],z]),[[0,0,n],[0,0,n],[0,0,n]]);
     }
     const g=new THREE.BufferGeometry();
     g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));
@@ -545,318 +275,157 @@
     add('flaeche',[[18*a,0,30],[18*a,b*S18,30],[18*a,b*S18,0],[18*a,0,0]]);
   }
 
-  const zyl = new THREE.CylinderGeometry(1, 1, 1, 6);
-  function rohre(list, mat) {   // Kanten als dünne Rohre
-    const m = new THREE.InstancedMesh(zyl, mat, list.length), M = new THREE.Matrix4(), q = new THREE.Quaternion(), hoch = new THREE.Vector3(0, 1, 0);
-    list.forEach(([, a, b], i) => {
+  const weiss = new THREE.MeshLambertMaterial({ color: 0xffffff, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2 });
+  // Sichtbare Kanten: breite Volllinie. Verdeckte Kanten: schmale Strichlinie, wird nur hinter Flächen gezeichnet.
+  const sichtbar = new THREE.MeshBasicMaterial({ color: INK });
+  const verdeckt = new THREE.MeshBasicMaterial({ color: INK, depthFunc: THREE.GreaterDepth, depthWrite: false });
+  const zyl = new THREE.CylinderGeometry(1, 1, 1, 8), hoch = new THREE.Vector3(0, 1, 0);
+  function rohre(list, mat, rad, order) {
+    const m = new THREE.InstancedMesh(zyl, mat, list.length), M = new THREE.Matrix4(), q = new THREE.Quaternion();
+    list.forEach(([a, b], i) => {
       const A = new THREE.Vector3(...a), d = new THREE.Vector3(...b).sub(A), len = d.length();
       q.setFromUnitVectors(hoch, d.clone().normalize());
-      M.compose(A.addScaledVector(d, .5), q, new THREE.Vector3(.27, len + .2, .27)); m.setMatrixAt(i, M);
+      M.compose(A.addScaledVector(d, .5), q, new THREE.Vector3(rad, len + (mat === sichtbar ? rad : 0), rad)); m.setMatrixAt(i, M);
     });
-    m.frustumCulled = false; return m;
+    m.frustumCulled = false; m.renderOrder = order; return m;
   }
-  function faerben(g) {   // Farben nach Blickrichtung: vorne blau, oben grün, links orange, an Rundungen fließend
-    const n = g.attributes.normal, col = new Float32Array(n.count * 3), neutral = new THREE.Color(C.neutral), c = new THREE.Color();
-    const dirs = [[[0, -1, 0], C.v], [[0, 0, 1], C.d], [[-1, 0, 0], C.s]].map(([d, f]) => [d, new THREE.Color(f)]);
-    for (let i = 0; i < n.count; i++) {
-      c.copy(neutral);
-      for (const [d, f] of dirs) c.lerp(f, Math.pow(Math.max(0, n.getX(i) * d[0] + n.getY(i) * d[1] + n.getZ(i) * d[2]), 1.5));
-      col.set([c.r, c.g, c.b], i * 3);
+  // Strichlinie: Muster hängt nur von der Lage ab, damit Striche hintereinander liegender Kanten zusammenfallen
+  const PER = 5.2, STR = 3.9, an = t => Math.abs(t / PER - Math.round(t / PER)) * PER < STR / 2;
+  function striche(a, b) {
+    const d = b.map((v, i) => v - a[i]), len = Math.hypot(...d), out = [];
+    if (Math.abs(a[2] - b[2]) < 1e-6 && Math.abs(Math.hypot(a[0], a[1]) - Math.hypot(b[0], b[1])) < 1e-6 && len < 1) {   // Stück eines Kreises
+      const r = Math.hypot(a[0], a[1]), n = Math.round(2 * Math.PI * r / PER / 4) * 4, w = Math.atan2(a[1] + b[1], a[0] + b[0]) / (2 * Math.PI) * n;
+      return Math.abs(w - Math.round(w)) < STR / PER / 2 ? [[a, b]] : [];
     }
-    g.setAttribute('color', new THREE.BufferAttribute(col, 3)); return g;
-  }
-  const hcv = document.createElement('canvas'); hcv.width = hcv.height = 64;
-  { const x = hcv.getContext('2d'); x.fillStyle = '#fbe3d3'; x.fillRect(0, 0, 64, 64); x.strokeStyle = '#7c3416'; x.lineWidth = 5;
-    for (const o of [-64, 0, 64]) { x.beginPath(); x.moveTo(o - 8, 72); x.lineTo(o + 72, -8); x.stroke(); } }
-  function koerper() {
-    const root = new THREE.Group(); root.rotation.x = -Math.PI / 2; root.scale.setScalar(S); root.position.set(L / 2, 0, T / 2);
-    const tex = new THREE.CanvasTexture(hcv); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(.25, .25); tex.anisotropy = 8;
-    const capMat = new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide, transparent: true });
-    const flaeche = (pts, ebene, s) => {
-      const g = new THREE.ShapeGeometry(new THREE.Shape(pts.map(([a, z]) => new THREE.Vector2(s * a, z)))), p = g.attributes.position;
-      for (let i = 0; i < p.count; i++) { const a = p.getX(i), z = p.getY(i); ebene === 'y' ? p.setXYZ(i, a, -.08, z) : p.setXYZ(i, -.08, a, z); }
-      return new THREE.Mesh(g, capMat);
-    };
-    const Uo = [[15,81],[30,81],[30,90],[15,90]], Un = [[15,0],[25,0],[25,60],[15,60]];
-    const rand = (pts, f) => pts.map((p, i) => ['schnitt', f(p), f(pts[(i + 1) % pts.length])]);
-    const viertel = [];
-    for (const [sx, sy] of [[-1,-1],[1,-1],[-1,1],[1,1]]) {
-      const g = new THREE.Group(), caps = [], mats = {}; root.add(g);
-      const body = new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: .85, metalness: .05, transparent: true, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 2 });
-      const geo = faerben(quarter(sx, sy)), haut = new THREE.Mesh(geo, body);
-      // Tiefen-Vorlauf: Beim durchsichtigen Bauteil sieht man nur die Außenhaut und keine inneren Trennflächen
-      const vor = body.clone(); vor.colorWrite = false; const tiefe = new THREE.Mesh(geo, vor);
-      tiefe.renderOrder = 1; haut.renderOrder = 2; g.add(tiefe, haut);
-      const ink = () => new THREE.MeshBasicMaterial({ color: C.ink, transparent: true });
-      for (const [f] of FEAT) {
-        const list = seg.filter(([k, a, b]) => k === f && (a[0] + b[0]) * sx > 0 && (a[1] + b[1]) * sy > 0);
-        mats[f] = ink(); if (list.length) g.add(rohre(list, mats[f]));
-      }
-      mats.schnitt = ink();
-      if (sy > 0) caps.push(flaeche(P, 'y', sx), rohre(rand(P, ([a, z]) => [sx * a, 0, z]), mats.schnitt));
-      if (sx > 0 && sy < 0) caps.push(flaeche(Uo, 'x', -1), flaeche(Un, 'x', -1), rohre([...rand(Uo, ([a, z]) => [0, -a, z]), ...rand(Un, ([a, z]) => [0, -a, z])], mats.schnitt));
-      caps.forEach(c => g.add(c)); g.children.forEach(c => { if (c !== tiefe) c.renderOrder = 2; }); viertel.push({ g, sx, sy, body, mats, caps, tiefe });
+    const k = d.map(Math.abs).indexOf(Math.max(...d.map(Math.abs))), n = Math.ceil(len / .1); let start = -1;
+    for (let i = 0; i <= n; i++) {
+      const ja = i < n && an(a[k] + d[k] * (i + .5) / n - (k === 2 ? 45 : 0));
+      if (ja && start < 0) start = i;
+      if (!ja && start >= 0) { out.push([a.map((v, j) => v + d[j] * start / n), a.map((v, j) => v + d[j] * i / n)]); start = -1; }
     }
-    // Schnittebene
-    const pm = new THREE.MeshBasicMaterial({ color: C.rot, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false });
-    const ebene = (w, x, y, rz) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, 108), pm), h = new THREE.Group(); m.rotation.x = Math.PI / 2; m.renderOrder = 3; h.add(m); h.rotation.z = rz; h.position.set(x, y, 45); root.add(h); return h; };
-    const voll = [ebene(84, 0, 0, 0)], halb = [ebene(42, -21, 0, 0), ebene(42, 0, -21, Math.PI / 2)];
-    // kind: 1 = Vollschnitt, 2 = Halbschnitt; t = Fortschritt 0..1; op = Deckkraft; feat = hervorgehobene Form
-    root.zeige = (kind, t, op = 1, feat = '') => {
-      const c = ease(t, .3, 1), pl = kind ? ease(t, 0, .25) * (1 - ease(t, .75, 1)) : 0;
-      for (const q of viertel) {
-        const weg = kind === 1 ? q.sy < 0 : kind === 2 && q.sy < 0 && q.sx < 0, f = weg ? clamp((1 - c) * 2.2) : 1;
-        q.g.visible = f > .01; q.g.position.set(weg && kind === 2 ? -46 * c : 0, weg ? -62 * c : 0, 0);
-        q.tiefe.visible = op < 1 && f === 1; q.body.opacity = f * op; for (const [k, m] of Object.entries(q.mats)) { m.opacity = f * Math.max(.25, op); m.color.set(k === feat ? C.rot : C.ink); }
-        q.caps.forEach(o => o.visible = kind > 0 && c > 0);
-      }
-      capMat.opacity = op; pm.opacity = pl * .28;
-      voll.forEach(o => o.visible = kind === 1 && pl > 0); halb.forEach(o => o.visible = kind === 2 && pl > 0);
-    };
-    return root;
+    return out;
   }
-
-  // ---------- Vorschaubilder für die linke Leiste ----------
-  const ecke = { 0: ISO.theta, 1: ISO.theta * .75, 2: -ISO.theta };   // schräger Blick passend zum Schnitt
-  function vorschau(kinds) {
-    const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
-    r.setPixelRatio(2); r.setSize(200, 140);
-    const sc = new THREE.Scene(); lichter(sc); const k = koerper(); sc.add(k);
-    const c = new THREE.PerspectiveCamera(24, 200 / 140, 0.1, 200);
-    const urls = kinds.map(kind => {
-      k.zeige(kind, 1);
-      placeCamera(c, { target: new THREE.Vector3(L / 2, HO / 2, T / 2), r: 27, theta: ecke[kind], phi: ISO.phi });
-      r.render(sc, c); return r.domElement.toDataURL('image/png');
-    });
-    r.dispose(); if (r.forceContextLoss) r.forceContextLoss();
-    return urls;
-  }
-
-  // ---------- Raumecke ----------
-  const V = (x, y, z) => new THREE.Vector3(x, y, z);
-  const part = koerper(); scene.add(part);
-  // Linien der Zeichnung als Bänder auf einer Wand; Strich- und Strich-Punktlinien werden in Stücke zerlegt
-  function wandZeichnung(items, map, n) {
-    const breit = [], schmal = [];
-    for (const [art, , zuege] of items) for (const z of zuege) {
-      const ziel = art === 'b' ? breit : schmal, muster = art === 'd' ? [4, 1.2] : art === 'm' ? [8, 1, .8, 1] : null;
-      let i = 0, rest = muster ? muster[0] : 0;
-      for (let j = 0; j + 1 < z.length; j++) {
-        const [a, b] = [z[j], z[j + 1]], len = Math.hypot(b[0] - a[0], b[1] - a[1]), at = t => map(a[0] + (b[0] - a[0]) * t / len, a[1] + (b[1] - a[1]) * t / len);
-        if (!muster) { ziel.push([at(0), at(len)]); continue; }
-        for (let t = 0; t < len - 1e-6;) { const e = Math.min(len, t + rest); if (i % 2 === 0) ziel.push([at(t), at(e)]); rest -= e - t; t = e; if (rest < 1e-6) { i = (i + 1) % muster.length; rest = muster[i]; } }
-      }
-    }
-    const g = new THREE.Group(), mat = new THREE.MeshBasicMaterial({ color: C.ink, side: THREE.DoubleSide });
-    g.add(new THREE.Mesh(ribbon(breit, n, .075), mat), new THREE.Mesh(ribbon(schmal, n, .034), mat)); return g;
-  }
-  // Rückwand = Vorderansicht (Ebene z = -G)
-  const back = new THREE.Group(); scene.add(back);
-  back.add(wall(-G, L + G, -G, HO + G, C.v).translateZ(-G));
-  back.add(wandZeichnung(DRAW.a, (u, v) => V(L / 2 + u * S, HO / 2 - v * S, -G + .01), [0, 0, 1]));
-  const lb = label('Vorderansicht', C.vT, .5); lb.position.set(-G, HO + G + .36, -G); back.add(lb);
-  // Boden = Draufsicht, Gelenk an der Unterkante der Rückwand
-  const floor = new THREE.Group(); floor.position.set(0, -G, -G); scene.add(floor);
-  const fw = wall(-G, L + G, -(T + 2 * G), 0, C.d); fw.rotation.x = -Math.PI / 2; floor.add(fw);
-  floor.add(wandZeichnung(DRAW.c, (u, v) => V(L / 2 + u * S, .01, T / 2 + v * S + G), [0, 1, 0]));
-  const ld = label('Draufsicht', C.dT, .5); ld.rotation.x = -Math.PI / 2; ld.position.set(-G, .01, T + 2 * G + .36); floor.add(ld);
-  // rechte Seitenwand = Seitenansicht von links, Gelenk an der rechten Kante der Rückwand
-  const side = new THREE.Group(); side.position.set(L + G, 0, -G); scene.add(side);
-  const sw = wall(0, T + 2 * G, -G, HO + G, C.s); sw.rotation.y = -Math.PI / 2; side.add(sw);
-  side.add(wandZeichnung(DRAW.b, (u, v) => V(-.01, HO / 2 - v * S, T / 2 + u * S + G), [1, 0, 0]));
-  const ls = label('Seitenansicht von links', C.sT, .5); ls.rotation.y = -Math.PI / 2; ls.position.set(-.01, HO + G + .36, 0); side.add(ls);
-
-  // Projektionslinien und Blickrichtung je Ansicht
-  const strahl = {}, pfeil = {};
-  const mitte = (x, y, z) => V(L / 2 + x * S, z * S, T / 2 - y * S);   // Bauteil-mm -> Szene
-  const sa = [-1, 1].flatMap(s => P.map(([x, z]) => mitte(s * x, 0, z)));
-  strahl.a = lines(sa.map(v => [v, V(v.x, v.y, -G)]), C.vT, { opacity: .6 });
-  const sb = [[-30,90],[-30,81],[-K10,70],[-S10,60],[-25,60],[-25,0],[15,90],[30,90],[30,81],[15,60],[25,60],[25,0],[15,0]].map(([u, z]) => mitte(0, -u, z));
-  strahl.b = lines(sb.map(v => [v, V(L + G, v.y, v.z)]), C.sT, { opacity: .6 });
-  const sc = [[30,0,70],[-30,0,70],[0,30,70],[0,-30,70],...[-1, 1].flatMap(a => [-1, 1].flatMap(b => [[a*18,b*S18,0],[a*10,b*K10,70]]))].map(p => mitte(...p));
-  strahl.c = lines(sc.map(v => [v, V(v.x, -G, v.z)]), C.dT, { opacity: .7 });
-  const mk = (from, dir, color, txt, off) => {
-    const g = new THREE.Group(); g.add(new THREE.ArrowHelper(V(...dir), V(...from), 2, new THREE.Color(color), .5, .34));
-    const l = label(txt, color, .62); l.position.set(from[0] + off[0], from[1] + off[1], from[2] + off[2]); l.userData.billboard = true; g.add(l); return g;
+  const kanten = (list, g) => {
+    if (!list.length) return [];
+    const teile = [rohre(list, sichtbar, .3, 2)], s = list.flatMap(([a, b]) => striche(a, b));
+    if (s.length) teile.push(rohre(s, verdeckt, .19, 1)); teile.forEach(t => g.add(t)); return teile;
   };
-  pfeil.a = mk([L / 2, HO / 2, T + 4.6], [0, 0, -1], C.vT, 'Blick von vorne', [-1.4, -.7, 0]);
-  pfeil.b = mk([-4.6, HO / 2, T / 2], [1, 0, 0], C.sT, 'Blick von links', [-1.6, .6, 0]);
-  pfeil.c = mk([L / 2, HO + 3.4, T / 2], [0, -1, 0], C.dT, 'Blick von oben', [.4, 0, 0]);
-  Object.values(strahl).concat(Object.values(pfeil)).forEach(o => scene.add(o));
 
-  // Ordnungslinien und 45°-Spiegelachse auf der aufgeklappten Zeichenebene
-  const ord = new THREE.Group(); scene.add(ord);
-  { const Q = (x, y) => V(x, y, -G + .02), xr = L + 2 * G + T, yb = -2 * G - T, dash = { dashed: true, opacity: .8 };
-    const xs = [-30, -25, -18, -10, 10, 18, 25, 30].map(x => L / 2 + x * S), zs = [-30, -25, -S18, 15, 25, 30].map(z => T / 2 + z * S);
-    ord.add(lines([0, 30, 60, 70, 81, 90].map(y => [Q(0, y * S), Q(xr, y * S)]), C.accent, dash));
-    ord.add(lines(xs.map(x => [Q(x, HO), Q(x, yb)]), C.accent, dash));
-    ord.add(lines(zs.flatMap(z => [[Q(L / 2, -2 * G - z), Q(L + 2 * G + z, -2 * G - z)], [Q(L + 2 * G + z, -2 * G - z), Q(L + 2 * G + z, HO)]]), C.accent, dash));
-    ord.add(lines([[Q(L + G, -G), Q(xr + .6, yb - .6)]], C.accent));
-    const l = label('45°-Spiegelachse', C.accent, .42); l.position.set(xr - 1.6, yb - .95, -G + .02); ord.add(l); }
+  // Schnittflächen mit Schraffur (45°)
+  const cv = document.createElement('canvas'); cv.width = cv.height = 128;
+  { const x = cv.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 128, 128); x.strokeStyle = '#202537'; x.lineWidth = 9;
+    for (const o of [-128, 0, 128]) { x.beginPath(); x.moveTo(o - 16, 144); x.lineTo(o + 144, -16); x.stroke(); } }
+  const tex = new THREE.CanvasTexture(cv); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(.25, .25); tex.anisotropy = 8;
+  const capMat = new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide });
+  const P = [[15,0],[18,0],[18,30],[25,30],[25,70],[30,70],[30,90],[15,90]];
+  const Uo = [[15,81],[30,81],[30,90],[15,90]], Un = [[15,0],[25,0],[25,60],[15,60]];
+  const flaeche = (pts, ebene, s) => {   // Bildkoordinate = "rechts" beim Blick auf die Fläche
+    const g = new THREE.ShapeGeometry(new THREE.Shape(pts.map(([a, z]) => new THREE.Vector2(s * a, z)))), p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) { const a = p.getX(i), z = p.getY(i); ebene === 'y' ? p.setXYZ(i, a, 0, z) : p.setXYZ(i, 0, -a, z); }
+    return new THREE.Mesh(g, capMat);
+  };
+  const rand = (pts, f) => pts.map((p, i) => [f(p), f(pts[(i + 1) % pts.length])]);
+  const viertel = [];
+  for (const [sx, sy] of [[-1,-1],[1,-1],[-1,1],[1,1]]) {
+    const g = new THREE.Group(), caps = [], capKanten = []; root.add(g);
+    g.add(new THREE.Mesh(quarter(sx, sy), weiss));
+    kanten(seg.filter(([, a, b]) => (a[0] + b[0]) * sx > 0 && (a[1] + b[1]) * sy > 0).map(([, a, b]) => [a, b]), g);
+    if (sy > 0) { caps.push(flaeche(P, 'y', sx)); capKanten.push(...kanten(rand(P, ([a, z]) => [sx * a, 0, z]), g)); }
+    if (sx > 0 && sy < 0) { caps.push(flaeche(Uo, 'x', 1), flaeche(Un, 'x', 1)); capKanten.push(...kanten([...rand(Uo, ([a, z]) => [0, -a, z]), ...rand(Un, ([a, z]) => [0, -a, z])], g)); }
+    caps.forEach(c => g.add(c)); viertel.push({ g, sx, sy, caps, capKanten });
+  }
+  // Umrisslinien der runden Flächen wandern mit der Blickrichtung mit: [Radius, von z, bis z, vorhanden bei |x|]
+  const MANTEL = [[30,81,90],[30,70,81,x=>x>10],[25,60,70,x=>x>10],[25,30,60],[25,0,30,x=>x<18],[15,81,90],[15,60,81,x=>x>10],[15,0,60]];
+  const umriss = MANTEL.flatMap(([r, z0, z1, ok]) => [-1, 1].map(s => {
+    const g = new THREE.Group(); kanten([[[0, 0, z0], [0, 0, z1]]], g); root.add(g); return { g, r, s, ok };
+  }));
+  // Mittellinie: trennt beim Halbschnitt Ansicht und Schnitt
+  const strichpunkt = []; for (let z = -4; z < 94; z += 12) { strichpunkt.push([[0,0,z],[0,0,Math.min(94, z + 8.5)]]); if (z + 11 < 94) strichpunkt.push([[0,0,z + 9.9],[0,0,z + 10.6]]); }
+  const achse = rohre(strichpunkt, new THREE.MeshBasicMaterial({ color: INK, depthTest: false }), .17, 3); root.add(achse);
 
   // ---------- Zustand ----------
-  const AUFTRAG = {
-    1: { a: 'Schritt 1: Schneide das Passstück auf. Beim Vollschnitt fällt die ganze vordere Hälfte weg.',
-         b: 'Schritt 1: Schneide das Passstück auf. Beim Halbschnitt fällt nur ein Viertel weg.',
-         c: 'Schritt 1: Drehe das Passstück. Schau auch schräg von unten: Welche Kanten sind von oben verdeckt?' },
-    2: { a: 'Schritt 2: Die Rückwand fängt die Vorderansicht auf. Vergleiche die Schnittfläche am Bauteil mit der Schraffur auf der Wand.',
-         b: 'Schritt 2: Die Seitenwand fängt die Seitenansicht von links auf. Nur eine Hälfte ist geschnitten.',
-         c: 'Schritt 2: Der Boden fängt die Draufsicht auf. Verdeckte Kanten sind dort Strichlinien.' },
-    3: 'Schritt 3: Klappe die Wände auf. Liegen die drei Ansichten auf deinem Blatt genauso?',
-    4: 'Schritt 4: Leg deine Zeichnung daneben und geh die Liste durch.'
-  };
-  const LABEL = { 1: '3D-Ansicht', 2: 'Raumecke', 3: 'Aufklappen', 4: 'Lösung' };
-  const marken = {};
-  let step = 1, teil = 'a', fold = 0, cut = 0, transp = 0, feat = '', hi = [];
-  const pressed = id => $(id).getAttribute('aria-pressed') === 'true';
-  const t3 = () => TEILE[teil].art && teil === 'd' ? 'c' : teil;   // "Ganzes Blatt" zeigt das ganze Bauteil
+  const ISO = [35, 28];
+  const schraeg3d = () => schnitt === 2 ? [-40, 28] : ISO;   // beim Halbschnitt liegt das offene Viertel links vorne
+  const VIEWS = { iso: ISO, vorne: [0, 0], links: [-90, 0], oben: [0, 90] };
+  const blick = n => n === 'iso' ? schraeg3d() : VIEWS[n];
+  let az = ISO[0], el = ISO[1], zoom = 1, schnitt = 0, weg = 0, flug = null, schub = null, neu = true;
+  const an2 = id => $(id).getAttribute('aria-pressed') === 'true';
+  const norm = a => ((a + 180) % 360 + 360) % 360 - 180;
+  function name() {   // Name der Ansicht, wenn das Bauteil gerade steht
+    const a = norm(az), nah = (x, y) => Math.abs(x - y) < .01;
+    if (nah(el, 90)) return nah(a, 0) ? 'Draufsicht' : 'Blick von oben (gedreht)';
+    if (nah(el, -90)) return 'Blick von unten';
+    if (!nah(el, 0)) return '3D-Ansicht';
+    return nah(a, 0) ? 'Vorderansicht' : nah(a, -90) ? 'Seitenansicht von links' : nah(a, 90) ? 'Seitenansicht von rechts' : nah(Math.abs(a), 180) ? 'Rückansicht' : '3D-Ansicht';
+  }
+  function zeichne() {
+    const w = wrap.clientWidth, h = wrap.clientHeight, A = az * Math.PI / 180, E = el * Math.PI / 180;
+    const r = new THREE.Vector3(Math.cos(A), Math.sin(A), 0), b = new THREE.Vector3(Math.sin(A) * Math.cos(E), -Math.cos(A) * Math.cos(E), Math.sin(E)), u = b.clone().cross(r);
+    camera.matrix.makeBasis(r, u, b).setPosition(b.clone().multiplyScalar(300)); camera.matrixWorldNeedsUpdate = true;
+    const s = Math.min(w / 76, h / 130) * zoom;   // Pixel je mm, in allen Ansichten gleich
+    camera.left = -w / 2 / s; camera.right = w / 2 / s; camera.top = h / 2 / s + 4; camera.bottom = -h / 2 / s + 4; camera.updateProjectionMatrix();
+    // leichte graue Schattierung nur in der schrägen Ansicht; steht das Bauteil gerade, bleiben nur die Kanten
+    const schraeg = Math.min(Math.hypot(Math.abs(norm(az * 4) / 4), el), 90 - Math.abs(el)), k = clamp(schraeg / 14);
+    umlicht.intensity = 1 - .32 * k; licht.intensity = .4 * k; licht.position.copy(b).multiplyScalar(100).addScaledVector(u, 70).addScaledVector(r, -50);
 
-  function applyState() {
-    const f = step === 3 ? fold : 0, voll = step === 3 && fold > .995;
-    back.visible = floor.visible = side.visible = step === 2 || step === 3;
-    floor.rotation.x = f * Math.PI / 2; side.rotation.y = f * Math.PI / 2;
-    for (const k of 'abc') { strahl[k].visible = step === 2 && k === t3() && pressed('tglStrahlen'); pfeil[k].visible = step === 2 && k === t3() && pressed('tglPfeile'); }
-    $('tglOrdnung').disabled = !voll; ord.visible = voll && pressed('tglOrdnung');
-    part.visible = !voll;
-    part.zeige(TEILE[teil].kind, step === 1 ? cut : 1, step === 3 ? 1 - .85 * fold : step === 2 ? 1 - .95 * transp : 1, step === 1 ? feat : '');
+    const zeigVerdeckt = an2('tglVerdeckt'), raus = q => schnitt === 1 ? q.sy < 0 : schnitt === 2 && q.sy < 0 && q.sx < 0;
+    verdeckt.visible = zeigVerdeckt;
+    for (const q of viertel) {
+      const f = raus(q);
+      q.g.visible = !f || weg < 1; q.g.position.set(f && schnitt === 2 ? -110 * weg : 0, f ? -110 * weg : 0, 0);
+      q.caps.forEach(c => c.visible = schnitt > 0);
+      // Halbschnitt von links: in der Mitte steht nur die Mittellinie, keine Körperkante
+      q.capKanten.forEach(c => c.visible = schnitt > 0 && !(schnitt === 2 && q.sy > 0 && (q.sx > 0 || name() === 'Seitenansicht von links')));
+      if (schnitt === 2 && q.sy > 0 && q.sx > 0) q.caps.forEach(c => c.visible = false);
+    }
+    if (schnitt === 1) viertel.forEach(q => { if (q.sx > 0 && q.sy < 0) { q.caps.forEach(c => c.visible = false); q.capKanten.forEach(c => c.visible = false); } });
+    for (const o of umriss) {
+      const x = o.s * r.x, y = o.s * r.y;
+      const da = viertel.some(q => !raus(q) && x * q.sx > -1e-6 && y * q.sy > -1e-6);
+      o.g.visible = da && Math.abs(el) < 89.9 && (!o.ok || o.ok(Math.abs(o.r * x))); o.g.position.set(o.r * x, o.r * y, 0).addScaledVector(b, 3.3);   // zum Betrachter gerückt, damit die Linie voll breit bleibt
+    }
+    achse.visible = schnitt === 2 && Math.abs(el) < .01;
+    renderer.render(scene, camera);
+    const n = name(); if ($('ansichtLabel').textContent !== n) $('ansichtLabel').textContent = n;
+    document.querySelectorAll('[data-ansicht]').forEach(e => { const [a, l] = blick(e.dataset.ansicht); e.classList.toggle('active', Math.abs(norm(az - a)) < .01 && Math.abs(el - l) < .01); });
+    document.querySelectorAll('[data-schnitt]').forEach(e => e.classList.toggle('active', +e.dataset.schnitt === schnitt));
   }
-  function setStep(n) {
-    step = n;
-    document.querySelectorAll('.schritte button').forEach(b => b.classList.toggle('active', +b.dataset.step === n));
-    const an = { grpAnsicht: 1, grpFormen: 1, grpEcke: 2, grpTransp: 2, grpKlappen: 3, grpBlatt: 3, grpPruefen: 4, kontrolle: 4 };
-    for (const [id, s] of Object.entries(an)) $(id).hidden = s !== n;
-    $('grpSchnitt').hidden = n !== 1 || !TEILE[teil].kind;
-    $('tglMasse').hidden = teil === 'c' || teil === 'd';
-    if (n < 4) $('blatt').setAttribute('hidden', ''); else $('blatt').removeAttribute('hidden');
-    $('hint').hidden = $('resetBtn').hidden = $('nameLabel').hidden = $('ansichtLabel').hidden = n === 4; wrap.style.touchAction = n === 4 ? 'auto' : ''; wrap.style.cursor = n === 4 ? 'default' : '';
-    $('page').classList.toggle('pruefen', n === 4);
-    const a = AUFTRAG[n]; $('auftrag').textContent = a[t3()] && n < 3 ? a[t3()] : a; $('ansichtLabel').textContent = LABEL[n];
-    if (n === 4) { liste4(); zeichne(); }
-    applyState();
-    if (n === 1) { setView('iso'); if (TEILE[teil].kind && cut < 1) fahre('cut', 1); }
-    else if (n === 2) viewCorner(); else if (n === 3) (fold > .5 ? viewSheet : viewCorner)();
+  const weich = k => k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+  function drehe(a, l, ms = 650, z = zoom) {
+    const a0 = az, l0 = el, z0 = zoom, da = norm(a - az), t0 = performance.now();
+    flug = now => { const k = reduce ? 1 : clamp((now - t0) / ms), e = weich(k); az = a0 + da * e; el = l0 + (l - l0) * e; zoom = z0 + (z - z0) * e; if (k >= 1) { az = norm(a); el = l; flug = null; } };
   }
-  const center = () => V(L / 2, HO / 2, T / 2);
-  const fitR = (w, h) => { const t = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)); return Math.max(h / 2 / t, w / 2 / t / camera.aspect) * 1.12; };
-  const VIEWS = { iso: [0, ISO.phi, '3D-Ansicht'], vorne: [0, Math.PI / 2, 'Blick von vorne'], oben: [0, 0.001, 'Blick von oben'], links: [-Math.PI / 2, Math.PI / 2, 'Blick von links'], unten: [ISO.theta, 2.15, 'Blick von schräg unten'] };
-  function markView(name) {
-    document.querySelectorAll('#grpAnsicht button').forEach(b => b.classList.toggle('active', b.dataset.ansicht === name));
-    if (step === 1 && name) $('ansichtLabel').textContent = VIEWS[name][2];
+  function schneide(n) {
+    if (n === schnitt) return;
+    const war3d = Math.abs(norm(az - schraeg3d()[0])) < .01 && Math.abs(el - schraeg3d()[1]) < .01;
+    schnitt = n; weg = 0; if (war3d) drehe(...schraeg3d()); const t0 = performance.now();
+    schub = n ? now => { weg = reduce ? 1 : clamp((now - t0) / 900); weg = weg * weg; if (weg >= 1) schub = null; } : null; neu = true;
   }
-  function setView(name) { const [th, ph] = VIEWS[name]; flyTo({ theta: name === 'iso' ? ecke[TEILE[teil].kind] : th, phi: ph, r: fitR(8.5, 12) * 1.12, target: center() }); markView(name); }
-  function viewCorner() { flyTo({ theta: -0.62, phi: 1.05, r: fitR(18.5, 20.5), target: V(L / 2 + .3, HO / 2 - .6, 0) }); }
-  function viewSheet() {
-    const x0 = -G, x1 = L + 2 * G + T + G, y0 = -3 * G - T - .9, y1 = HO + G + 1;
-    flyTo({ theta: 0, phi: Math.PI / 2, r: fitR(x1 - x0, y1 - y0), target: V((x0 + x1) / 2, (y0 + y1) / 2, -G) });
-  }
-
-  // ---------- Schritt 4: Blatt und Kontroll-Liste ----------
-  let zeichnen = null;
-  function kasten() {
-    const w = wrap.clientWidth, h = wrap.clientHeight, b = teil === 'd' ? [-54, -70, 182, 218] : pressed('tglMasse') && teil !== 'c' ? [-52, -76, 98, 150] : teil === 'c' ? [-37, -44, 74, 82] : [-37, -60, 74, 110];
-    const s = Math.min(w / b[2], h / b[3]); svg.setAttribute('viewBox', [b[0] + b[2] / 2 - w / s / 2, b[1] + b[3] / 2 - h / s / 2, w / s, h / s].join(' '));
-  }
-  function zeichne() {   // Linien nacheinander einblenden
-    svg.innerHTML = teil === 'd' ? ganzesBlatt(true) + flucht : gruppe(teil, [0, 0], pressed('tglMasse')); kasten();
-    const el = [...svg.querySelectorAll('.view > path, .dm')], t0 = performance.now(), ms = reduce ? 1 : teil === 'd' ? 5000 : 2600;
-    if (hi.length) { markiere(); zeichnen = null; return; }
-    zeichnen = now => {
-      const p = clamp((now - t0) / ms) * (el.length + 1.5);
-      el.forEach((e, i) => { const q = clamp(p - i);
-        if (e.classList.contains('b') && q < 1) { e.setAttribute('pathLength', 1); e.style.cssText = `stroke-dasharray:1 2;stroke-dashoffset:${1 - q};opacity:${q > 0 ? 1 : 0}`; }
-        else { e.removeAttribute('pathLength'); e.style.cssText = q < 1 ? `opacity:${q}` : ''; } });
-      if (now - t0 >= ms) zeichnen = null;
-    };
-    zeichnen(t0);
-  }
-  function markiere() {
-    if (zeichnen) { zeichnen = null; svg.querySelectorAll('[style]').forEach(e => { e.style.cssText = ''; e.removeAttribute('pathLength'); }); }
-    svg.querySelectorAll('[data-k]').forEach(e => e.classList.toggle('hi', hi.includes(e.dataset.k)));
-  }
-  const knopf = (k, m, t) => `<button type="button" data-m="${m}" aria-pressed="${marken[k] === m}">${t}</button>`;
-  function liste4() {
-    const s = TEILE[teil];
-    $('kontrolle').innerHTML = `<h2>${s.name}</h2><p>${s.p} Tippe auf einen Punkt: Die Linien werden rot.</p>
-      <ol>${s.c.map(([, t, d], i) => `<li data-i="${i}"><button type="button" class="t"><b>${t}</b>${d}</button><span class="w">${knopf(teil + i, 1, 'Stimmt')}${knopf(teil + i, 2, 'Ändern')}</span></li>`).join('')}</ol><div class="fazit" id="fazit" aria-live="polite"></div>`;
-    fazit();
-  }
-  function fazit() {
-    const alle = Object.entries(TEILE).flatMap(([a, s]) => s.c.map((c, i) => ({ a, s, t: c[1], m: marken[a + i] })));
-    const hier = teil === 'd' ? alle : alle.filter(o => o.a === teil), n = hier.filter(o => o.m).length, neu = hier.filter(o => o.m === 2);
-    $('fazit').innerHTML = `<b>${n} von ${hier.length} Punkten kontrolliert${teil === 'd' ? ' (ganze Zeichnung)' : ''}.</b>`
-      + (neu.length ? `<div>Das änderst du noch:</div><ul>${neu.map(o => `<li>${teil === 'd' ? o.s.kurz + ': ' : ''}${o.t}</li>`).join('')}</ul>` : n === hier.length ? '<div>Alles stimmt.</div>' : '');
-  }
-  $('kontrolle').onclick = e => {
-    const b = e.target.closest('button'), li = b && b.closest('li'); if (!li) return; const i = li.dataset.i;
-    if (b.dataset.m) { const k = teil + i, m = +b.dataset.m; marken[k] = marken[k] === m ? 0 : m; li.querySelectorAll('.w button').forEach(x => x.setAttribute('aria-pressed', marken[k] === +x.dataset.m)); fazit(); return; }
-    const an = !li.classList.contains('on'); $('kontrolle').querySelectorAll('li.on').forEach(l => l.classList.remove('on'));
-    li.classList.toggle('on', an); hi = an ? TEILE[teil].c[i][0].split(' ') : []; markiere();
-  };
-  const loesche = () => { hi = []; $('kontrolle').querySelectorAll('li.on').forEach(l => l.classList.remove('on')); };
-  $('nachzeichnen').onclick = () => { loesche(); zeichne(); };
+  function loop(now) { if (flug || schub || neu) { neu = false; if (flug) flug(now); if (schub) schub(now); zeichne(); } requestAnimationFrame(loop); }
 
   // ---------- Bedienung ----------
-  $('grpFormen').innerHTML = FEAT.map(([k, l]) => `<button data-f="${k}">${l}</button>`).join('');
-  $('grpFormen').onclick = e => { const f = e.target.dataset.f; if (!f) return; feat = feat === f ? '' : f; [...$('grpFormen').children].forEach(b => b.classList.toggle('active', b.dataset.f === feat)); applyState(); };
-  document.querySelectorAll('#grpAnsicht button').forEach(b => b.onclick = () => setView(b.dataset.ansicht));
-  document.querySelectorAll('.schritte button').forEach(b => b.onclick = () => { loesche(); setStep(+b.dataset.step); });
-  ['tglStrahlen', 'tglPfeile', 'tglOrdnung', 'tglMasse'].forEach(id => $(id).onclick = () => {
-    $(id).setAttribute('aria-pressed', String(!pressed(id)));
-    if (id === 'tglMasse') { svg.innerHTML = gruppe(teil, [0, 0], pressed(id)); zeichnen = null; kasten(); markiere(); } else applyState(); });
-  $('sheet').onclick = viewSheet;
-  $('resetBtn').onclick = () => { fahrt = null; if (step === 1) { setCut(0); setView('iso'); } else if (step === 2) viewCorner(); else { setFold(0); viewCorner(); } };
-
-  let fahrt = null;   // läuft gerade: Aufschneiden oder Aufklappen
-  function setFold(v) {
-    fold = clamp(v); $('fold').value = Math.round(fold * 100); $('foldOut').textContent = Math.round(fold * 100) + ' %';
-    $('play').textContent = fold > 0.5 ? 'Zuklappen' : 'Aufklappen'; applyState();
-  }
-  function setCut(v) {
-    cut = clamp(v); $('cut').value = Math.round(cut * 100); $('cutOut').textContent = Math.round(cut * 100) + ' %';
-    $('schneiden').textContent = cut > 0.5 ? 'Zusammensetzen' : 'Aufschneiden'; applyState();
-  }
-  function fahre(was, to) {
-    const set = was === 'cut' ? setCut : setFold, from = was === 'cut' ? cut : fold, t0 = performance.now(), ms = reduce ? 1 : 2200;
-    fahrt = now => { const k = clamp((now - t0) / ms), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; set(from + (to - from) * e); if (k >= 1) { fahrt = null; if (was === 'fold' && to === 1) viewSheet(); } };
-  }
-  $('fold').oninput = e => { fahrt = null; setFold(e.target.value / 100); };
-  $('cut').oninput = e => { fahrt = null; setCut(e.target.value / 100); };
-  $('transp').oninput = e => { transp = e.target.value / 100; $('transpOut').textContent = e.target.value + ' %'; applyState(); };
-  $('play').onclick = () => { const to = fold > 0.5 ? 0 : 1; if (to) viewCorner(); fahre('fold', to); };
-  $('schneiden').onclick = () => fahre('cut', cut > 0.5 ? 0 : 1);
-
-  // linke Leiste
-  const liste = $('teilListe'); let bild = []; try { bild = vorschau([1, 2, 0]); } catch (e) { /* ohne Vorschau weiter */ }
-  Object.entries(TEILE).forEach(([id, p], i) => {
-    const b = document.createElement('button'); b.dataset.id = id;
-    b.innerHTML = `<span class="nr">${p.kurz}<small>${p.art}</small></span>` + (id === 'd' ? `<svg viewBox="-54 -70 182 218" aria-hidden="true">${ganzesBlatt(true)}</svg>` : bild[i] ? `<img src="${bild[i]}" alt="">` : '');
-    b.onclick = () => choose(id); liste.appendChild(b);
+  const c = renderer.domElement, finger = new Map(); let abstand = 0, zoom0 = 1;
+  const weite = () => { const [a, b] = [...finger.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
+  c.addEventListener('pointerdown', e => { c.setPointerCapture(e.pointerId); finger.set(e.pointerId, { x: e.clientX, y: e.clientY }); flug = null; wrap.classList.add('dragging'); if (finger.size === 2) { abstand = weite(); zoom0 = zoom; } });
+  c.addEventListener('pointermove', e => {
+    const p = finger.get(e.pointerId); if (!p) return; const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
+    if (finger.size === 1) { az -= dx * .45; el = clamp(el + dy * .45, -90, 90); }
+    else if (finger.size === 2 && abstand) zoom = clamp(zoom0 * weite() / abstand, .6, 5);
+    neu = true;
   });
-  function choose(id) {
-    const s = id === 'd' ? 4 : step; teil = id; fahrt = null; loesche();
-    [...liste.children].forEach(b => { b.classList.toggle('active', b.dataset.id === id); b.setAttribute('aria-current', b.dataset.id === id); });
-    $('nameLabel').textContent = TEILE[id].kurz; if (s === 1) setCut(0); setStep(s);
-  }
-
-  function resize() { const w = wrap.clientWidth, h = wrap.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / Math.max(1, h); camera.updateProjectionMatrix(); if (step === 4) kasten(); }
-  new ResizeObserver(resize).observe(wrap);
-
-  function loop(now) {
-    if (zeichnen) zeichnen(now);
-    if (step < 4) {
-      if (tween) tween(now);
-      if (fahrt) fahrt(now);
-      placeCamera(camera, cam);
-      Object.values(pfeil).forEach(g => { if (g.visible) g.children.forEach(o => { if (o.userData.billboard) o.quaternion.copy(camera.quaternion); }); });
-      renderer.render(scene, camera);
-    }
-    requestAnimationFrame(loop);
-  }
-
-  resize();
-  const start = (location.hash || '').replace('#', '').toLowerCase();
-  cam.r = fitR(8.5, 12) * 1.12; cam.target.copy(center()); cam.theta = 0; cam.phi = ISO.phi;
-  choose(TEILE[start] ? start : 'a');
+  const los = e => {
+    if (!finger.delete(e.pointerId) || finger.size) return; wrap.classList.remove('dragging');
+    // fast gerade gedreht: genau in die Ansicht einrasten
+    const a = Math.round(az / 90) * 90, l = Math.round(el / 90) * 90;
+    if (Math.abs(el - l) < 8 && Math.abs(az - a) < 8 && (az !== a || el !== l)) drehe(a, l, 180);
+  };
+  c.addEventListener('pointerup', los); c.addEventListener('pointercancel', los);
+  c.addEventListener('wheel', e => { e.preventDefault(); zoom = clamp(zoom * Math.exp(-e.deltaY * .001), .6, 5); neu = true; }, { passive: false });
+  document.querySelectorAll('[data-ansicht]').forEach(b => b.onclick = () => drehe(...blick(b.dataset.ansicht)));
+  document.querySelectorAll('[data-schnitt]').forEach(b => b.onclick = () => schneide(+b.dataset.schnitt));
+  $('tglVerdeckt').onclick = e => { const b = $('tglVerdeckt'); b.setAttribute('aria-pressed', String(!an2('tglVerdeckt'))); neu = true; };
+  $('resetBtn').onclick = () => { schneide(0); $('tglVerdeckt').setAttribute('aria-pressed', 'false'); drehe(...ISO, 650, 1); };
+  new ResizeObserver(() => { renderer.setSize(wrap.clientWidth, wrap.clientHeight, false); neu = true; }).observe(wrap);
   requestAnimationFrame(loop);
 })();
 </script>

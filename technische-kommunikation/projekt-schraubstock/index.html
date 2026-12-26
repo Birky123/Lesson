@@ -81,7 +81,7 @@ button{font:inherit;color:inherit}
 
 <header class="tb">
   <div><small>Projekt</small><h1>Schraubstock</h1></div>
-  <div><small>Ausbildungsberuf</small><span class="v">Konstruktionsmechaniker · 1. Lehrjahr</span></div>
+  <div><small>Lernfeld</small><span class="v">2</span></div>
   <div><small>Modul</small><span class="v" id="modNo">–</span></div>
 </header>
 
@@ -100,7 +100,7 @@ button{font:inherit;color:inherit}
 <script>
 /* ============================================================
    Module des Projekts – hier neue Programme eintragen.
-   url: Ordner des Moduls (leer = noch in Vorbereitung)
+   url: Ordner des Moduls (leer = noch in Arbeit)
    ============================================================ */
 const SHOW_PLANNED = true;   // false: geplante Module für Schüler ausblenden
 
@@ -109,27 +109,19 @@ const GROUPS = [
     { id: "baugruppe",   name: "Baugruppe 3D",           url: "baugruppe-3d/",
       info: "Schraubstock drehen, zerlegen, schneiden und die Spindel bewegen." },
     { id: "stueckliste", name: "Stückliste",             url: "stueckliste/",
-      info: "Musterlösung der Stückliste: Halbzeuge und Normteile mit Norm-Kurzbezeichnung zum Kontrollieren.", kw: "KW 52" },
-    { id: "gewinde",     name: "Gewinde", full: "Gewindedarstellung",     url: "",
-      info: "Außen-, Innen- und verschraubtes Gewinde am Schraubstock: echtes Gewinde und Zeichnungsdarstellung im Vergleich.", kw: "KW 50/51" },
-    { id: "oberflaechen",name: "Oberflächen", full: "Oberflächenangaben",     url: "",
-      info: "Symbole und Kenngrößen lesen; welches Verfahren erreicht welche Rauheit?", kw: "KW 51 / KW 2" },
+      info: "Musterlösung der Stückliste: Halbzeuge und Normteile mit Norm-Kurzbezeichnung zum Kontrollieren." },
+    { id: "gewinde",     name: "Gewinde", full: "Gewindedarstellung",     url: "" },
+    { id: "oberflaechen",name: "Oberflächen", full: "Oberflächenangaben",     url: "" },
   ]},
   { title: "Drehen", modules: [
-    { id: "drehmaschine",name: "Drehmaschine", full: "Drehmaschine: Funktionseinheiten und Bewegungen",           url: "",
-      info: "Funktionseinheiten der Drehmaschine: Was dreht sich, was bewegt sich geradlinig? Schnitt-, Vorschub- und Zustellbewegung.", kw: "KW 2" },
-    { id: "schneidkeil", name: "Schneidkeil", full: "Schneidkeil & Winkel am Drehmeißel",   url: "",
-      info: "Frei-, Keil- und Spanwinkel am Schneidkeil und am Drehmeißel verändern und die Wirkung sehen.", kw: "KW 4" },
-    { id: "einstellwerte",name: "Einstellwerte", full: "Einstellwerte & Oberfläche", url: "",
-      info: "Wie Vorschub und Eckenradius die Rautiefe bestimmen (Tabellenbuch S. 347).", kw: "KW 3" },
-    { id: "arbeitsplan-drehen", name: "Arbeitsplan", full: "Arbeitsplan Spindel", url: "",
-      info: "Arbeitsschritte, Werkzeuge und Schnittdaten für die Spindel Pos. 6 planen.", kw: "KW 6" },
+    { id: "drehmaschine",name: "Drehmaschine", full: "Drehmaschine: Funktionseinheiten und Bewegungen",           url: "" },
+    { id: "schneidkeil", name: "Schneidkeil", full: "Schneidkeil & Winkel am Drehmeißel",   url: "" },
+    { id: "einstellwerte",name: "Einstellwerte", full: "Einstellwerte & Oberfläche", url: "" },
+    { id: "arbeitsplan-drehen", name: "Arbeitsplan", full: "Arbeitsplan Spindel", url: "" },
   ]},
   { title: "Fräsen", modules: [
-    { id: "fraesen",     name: "Fräsen", full: "Fräsverfahren",          url: "",
-      info: "Stirn-, Umfangs- und Stirn-Umfangsfräsen; Gleich- und Gegenlauf.", kw: "KW 7" },
-    { id: "arbeitsplan-fraesen", name: "Arbeitsplan", full: "Arbeitsplan feste Backe", url: "",
-      info: "Arbeitsplan und Prüfplan für die feste Backe Pos. 2.", kw: "KW 9" },
+    { id: "fraesen",     name: "Fräsen", full: "Fräsverfahren",          url: "" },
+    { id: "arbeitsplan-fraesen", name: "Arbeitsplan", full: "Arbeitsplan feste Backe", url: "" },
   ]},
 ];
 
@@ -145,7 +137,7 @@ GROUPS.forEach(g => {
     const n = all.length + 1; m.n = n; all.push(m);
     const b = document.createElement("button");
     b.type = "button"; b.className = "tab" + (m.url ? "" : " planned");
-    b.setAttribute("role", "tab"); b.id = "tab-" + m.id; b.title = (m.full || m.name) + (m.url ? "" : " (in Vorbereitung)") + " – " + m.info;
+    b.setAttribute("role", "tab"); b.id = "tab-" + m.id; b.title = (m.full || m.name) + (m.url ? " – " + m.info : " (in Arbeit)");
     b.innerHTML = `<b>${n}</b><span>${m.name}</span>`;
     b.onclick = () => show(m.id);
     tabs.appendChild(b); m.btn = b;
@@ -171,8 +163,8 @@ function show(id, push = true) {
     iframe.src = m.url; iframe.title = m.full || m.name; iframe.allow = "fullscreen";
     frame.appendChild(iframe);
   } else {
-    frame.innerHTML = `<div class="soon"><div><h3>${m.full || m.name}</h3><p>${m.info}</p>
-      <span class="tag">in Vorbereitung${m.kw ? " · " + m.kw : ""}</span></div></div>`;
+    frame.innerHTML = `<div class="soon"><div><h3>${m.full || m.name}</h3>
+      <span class="tag">in Arbeit</span></div></div>`;
   }
   if (push) history.replaceState(null, "", "#" + m.id);
 }

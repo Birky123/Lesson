@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Demo-Drehmaschine</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+/* Zwei Ansichten derselben Maschine: Nahansicht (Werkstück groß) und Übersicht (alle Schlitten).
+   Am Rechner nebeneinander, auf dem Handy untereinander. */
+:root{
+  --bg:#e9ecef; --panel:#fbfcfd; --ink:#1b222b; --muted:#5a6573; --line:#cdd3da;
+  --frame:#d5dbe2; --bed:#b9c2cc; --metal:#eef1f4; --metal2:#a3aeba; --work1:#f3ead9; --work2:#bfae8e; --insert:#e0a92e; --chip:#b8743a;
+  --bett:#3f7fd0; --plan:#e0703a; --ober:#3f9a55;
+  --f-display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
+  --f-body:"Barlow","Segoe UI",Arial,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#12161b; --panel:#1a1f26; --ink:#e6eaee; --muted:#a3adb8; --line:#36404b;
+  --frame:#2c343e; --bed:#434e5a; --metal:#8d99a6; --metal2:#56616d; --work1:#cdbf9f; --work2:#7a6c50; --chip:#e09a5c;
+  --bett:#3a72ba; --plan:#bf5a28; --ober:#33854a; color-scheme:dark}}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.35}
+.wrap{max-width:1320px;margin:0 auto;padding:12px 16px 20px}
+header{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 16px;margin-bottom:8px}
+h1{font-family:var(--f-display);font-weight:700;font-size:clamp(24px,3vw,34px);line-height:1.1;margin:0}
+header p{margin:0;color:var(--muted)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}
+.col{display:flex;flex-direction:column;gap:10px;min-width:0}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.pad{padding:10px 12px}
+svg{display:block;width:100%;height:auto}
+button{font:inherit;font-weight:600;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:5px;padding:7px 10px;min-height:44px;cursor:pointer}
+button:hover{border-color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--bett);outline-offset:2px}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.moves{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.mv{border:2px solid var(--line);border-radius:5px;padding:4px 8px;background:var(--panel);color:var(--muted);min-width:0}
+.mv b{display:block;font-size:14px;font-weight:600}
+.mv span{display:block;font-family:var(--f-display);font-size:20px;font-weight:600;line-height:1.15;color:var(--ink)}
+.mv.on{border-color:var(--c,var(--ink));box-shadow:inset 0 0 0 2px var(--c,var(--ink));color:var(--ink)}
+#txt{margin:0;min-height:2.7em}
+.ctrl{display:flex;flex-wrap:wrap;gap:6px}
+.ctrl button{flex:1 1 auto}
+#play{background:var(--ink);color:var(--panel);border-color:var(--ink);min-width:104px}
+.opts{display:flex;flex-wrap:wrap;gap:2px 20px}
+.opts label{display:flex;gap:8px;align-items:center;min-height:40px;cursor:pointer;font-weight:600}
+.opts input{width:20px;height:20px;accent-color:var(--ink)}
+.legend{display:grid;grid-template-columns:repeat(2,1fr);gap:4px 6px}
+.legend button{display:flex;gap:8px;align-items:center;text-align:left;padding:3px 8px;min-height:40px;font-weight:500;line-height:1.1}
+.legend i{flex:none;font-style:normal;font-weight:600;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--c,var(--ink))}
+.hint{font-size:14px;color:var(--muted);margin:0 0 6px}
+.o{stroke:var(--ink);stroke-width:1.5;stroke-linejoin:round}
+.act{stroke-width:4}
+.num circle{fill:var(--panel);stroke:var(--ink);stroke-width:2}
+.num text{font:600 28px var(--f-body);fill:var(--ink);text-anchor:middle}
+.num line{stroke:var(--ink);stroke-width:2}
+@media (min-width:861px){#near{max-height:max(260px,calc(100vh - 232px))}.legend{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:860px){
+  .wrap{padding:8px 10px 20px}
+  header p{display:none}
+  .grid{grid-template-columns:minmax(0,1fr);gap:8px}
+  .col{gap:8px}
+  .tabs{gap:4px}.tabs button{padding:4px 2px;font-size:15px}
+  .mv{padding:3px 6px}.mv b{font-size:13px}.mv span{font-size:17px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Demo-Drehmaschine</h1>
+    <p>Blick von oben auf die Maschine. Wähle ein Drehverfahren und beobachte die Schlitten.</p>
+  </header>
+  <div class="grid">
+    <div class="col">
+      <div class="tabs" id="tabs"></div>
+      <div class="panel">
+        <svg id="near" viewBox="195 62 310 196" role="img" aria-label="Nahansicht: Werkstück und Drehmeißel von oben">
+          <defs>
+            <linearGradient id="gw" gradientUnits="userSpaceOnUse" x1="0" y1="80" x2="0" y2="180"><stop offset="0" stop-color="var(--work2)"/><stop offset=".38" stop-color="var(--work1)"/><stop offset="1" stop-color="var(--work2)"/></linearGradient>
+            <linearGradient id="gm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--metal2)"/><stop offset=".4" stop-color="var(--metal)"/><stop offset="1" stop-color="var(--metal2)"/></linearGradient>
+            <marker id="ar" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="3.4" markerHeight="3.4" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink)"/></marker>
+          </defs>
+          <g id="scene">
+            <rect x="120" y="60" width="600" height="145" fill="var(--bed)" class="o"/>
+            <path d="M120,82H720M120,92H720M120,173H720M120,183H720" stroke="var(--ink)" stroke-width="1" opacity=".45"/>
+            <rect x="120" y="262" width="600" height="9" fill="var(--metal)" class="o" id="leit"/>
+            <line id="leitG" x1="122" x2="718" y1="266.5" y2="266.5" stroke="var(--ink)" stroke-width="8" stroke-dasharray="2 5"/>
+            <rect x="120" y="280" width="600" height="9" fill="var(--metal)" class="o" id="zug"/>
+            <line id="zugG" x1="122" x2="718" y1="284" y2="284" stroke="var(--ink)" stroke-width="1.6"/>
+            <rect x="0" y="36" width="130" height="264" rx="5" fill="var(--frame)" class="o"/>
+            <g id="gBett">
+              <path d="M-50,40H-26V60H56V40H80V256H88V297H-58V256H-50Z" fill="var(--bett)" class="o"/>
+              <circle cx="-34" cy="277" r="13" fill="var(--metal)" class="o"/><circle cx="-34" cy="277" r="4" fill="var(--ink)"/>
+            </g>
+            <g id="gPlan">
+              <rect x="-25" y="16" width="66" height="102" rx="3" fill="var(--plan)" class="o"/>
+              <rect x="3" y="118" width="10" height="12" fill="var(--metal)" class="o"/><rect x="-12" y="130" width="40" height="9" rx="4" fill="var(--metal)" class="o"/>
+            </g>
+            <g id="gOber">
+              <rect x="-18" y="25" width="100" height="54" rx="3" fill="var(--ober)" class="o"/>
+              <rect x="82" y="47" width="10" height="10" fill="var(--metal)" class="o"/><rect x="92" y="34" width="8" height="36" rx="4" fill="var(--metal)" class="o"/>
+            </g>
+            <g id="jawB"></g>
+            <g id="work"></g>
+            <rect x="130" y="48" width="60" height="164" rx="4" fill="url(#gm)" class="o"/>
+            <g id="jawF"></g>
+            <g id="gTail">
+              <path d="M0,130 L26,115 H95 V145 H26 Z" fill="url(#gm)" class="o"/>
+              <rect x="90" y="93" width="105" height="74" rx="6" fill="var(--frame)" class="o"/>
+              <rect x="195" y="124" width="12" height="12" fill="var(--metal)" class="o"/><rect x="207" y="104" width="8" height="52" rx="4" fill="var(--metal)" class="o"/>
+            </g>
+            <path id="chip" fill="none" stroke="var(--chip)" stroke-width="3" stroke-linecap="round"/>
+            <g id="gTool">
+              <g id="holder"></g>
+              <rect x="2" y="30" width="42" height="42" rx="2" fill="var(--metal2)" class="o"/>
+              <circle cx="23" cy="51" r="7" fill="var(--metal)" class="o"/>
+            </g>
+          </g>
+          <line x1="180" y1="130" x2="640" y2="130" stroke="var(--ink)" stroke-width="1" stroke-dasharray="16 4 3 4" opacity=".7"/>
+          <path id="rotA" d="M232,104 V152" stroke="var(--ink)" stroke-width="4" marker-end="url(#ar)"/>
+          <path id="movA" fill="none" stroke-width="6" marker-end="url(#ar)"/>
+        </svg>
+      </div>
+      <div class="moves" aria-live="polite">
+        <div class="mv" id="mS"><b>Schnittbewegung</b><span></span></div>
+        <div class="mv" id="mV"><b>Vorschub</b><span></span></div>
+        <div class="mv" id="mZ"><b>Zustellung</b><span></span></div>
+      </div>
+      <div class="ctrl">
+        <button type="button" id="play">Start</button>
+        <button type="button" id="step">Ein Schritt</button>
+        <button type="button" id="reset">Von vorn</button>
+      </div>
+    </div>
+    <div class="col">
+      <div class="panel pad"><p id="txt"></p></div>
+      <div class="panel">
+        <svg viewBox="0 30 740 312" role="img" aria-label="Übersicht der ganzen Drehmaschine von oben mit Nummern">
+          <use href="#scene"/>
+          <g id="nums"></g>
+        </svg>
+      </div>
+      <div class="opts">
+        <label><input type="checkbox" id="names" checked> Namen zeigen</label>
+        <label><input type="checkbox" id="slow"> Langsam</label>
+      </div>
+      <div class="panel pad">
+        <p class="hint" id="hint"></p>
+        <div class="legend" id="legend"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const PARTS = [
+  [1, "Spindelstock"], [2, "Dreibackenfutter"], [3, "Bettschlitten", "bett"], [4, "Planschlitten", "plan"],
+  [5, "Oberschlitten", "ober"], [6, "Reitstock"], [7, "Leitspindel"], [8, "Zugspindel"], [9, "Drehmeißel"], [10, "Maschinenbett"],
+];
+const NO = { bett: 3, plan: 4, ober: 5 };
+
+/* ---------- Werkstück: Radius je Längeneinheit, x = Z0 + Index ---------- */
+const Z0 = 200, END = 430, AX = 130, P = 14;      // P = Gewindesteigung (stark vergrößert)
+let R, rough, td;                                  // td = Gewindetiefe
+let B, o, r, rev;                                  // Bettschlitten, Versatz Oberschlitten, Radius der Schneidenspitze, Umdrehungen
+let mode = "plan", segs = [], si = 0, playing = false, single = false, cutting = false, spin = false;
+
+/* Ein Schritt: k = Art (zu, vor, rueck, an), s = Schlitten, to = Ziel, v = Geschwindigkeit */
+const S = (k, s, to, v, t) => ({ k, s, to, v, t });
+const MODES = {
+  plan: { name: "Plandrehen", tail: 0, start: { B: 450, o: 0, r: 60 }, vor: "plan", zu: "ober", segs: [
+    S("an", "bett", { B: 432 }, 14, "Der Bettschlitten fährt an die Stirnfläche heran und wird festgeklemmt."),
+    S("zu", "ober", { o: -7 }, 5, "Zustellen: Der Drehmeißel wird um die Schnitttiefe nach links gestellt."),
+    S("vor", "plan", { r: -1 }, 13, "Vorschub quer zur Drehachse: Es entsteht eine ebene Stirnfläche."),
+    S("rueck", "ober", { o: 2 }, 20, "Der Drehmeißel hebt von der Fläche ab."),
+    S("rueck", "plan", { r: 60 }, 50, "Der Drehmeißel fährt zurück."),
+    S("zu", "ober", { o: -14 }, 8, "Zustellen für den zweiten Schnitt."),
+    S("vor", "plan", { r: -1 }, 13, "Vorschub quer zur Drehachse, wieder bis zur Mitte."),
+    S("rueck", "ober", { o: 2 }, 20, "Fertig: Die Stirnfläche ist plan."),
+  ]},
+  laengs: { name: "Längsdrehen", tail: 1, start: { B: 440, o: 0, r: 54 }, vor: "bett", zu: "plan", segs: [
+    S("zu", "plan", { r: 42 }, 8, "Zustellen: Der Drehmeißel wird auf den kleineren Durchmesser gestellt."),
+    S("vor", "bett", { B: 268 }, 34, "Schruppen: großer Vorschub, große Schnitttiefe. Die Oberfläche wird rau."),
+    S("rueck", "plan", { r: 47 }, 20, "Der Drehmeißel hebt ab."),
+    S("rueck", "bett", { B: 440 }, 90, "Der Drehmeißel fährt zurück."),
+    S("zu", "plan", { r: 34 }, 8, "Zustellen für den zweiten Schnitt."),
+    S("vor", "bett", { B: 268 }, 34, "Schruppen: Der größte Teil des Werkstoffs wird abgetragen."),
+    S("rueck", "plan", { r: 39 }, 20, "Der Drehmeißel hebt ab."),
+    S("rueck", "bett", { B: 440 }, 90, "Der Drehmeißel fährt zurück."),
+    S("zu", "plan", { r: 31.5 }, 6, "Zustellen zum Schlichten: nur noch eine kleine Schnitttiefe."),
+    S("vor", "bett", { B: 268 }, 17, "Schlichten: kleiner Vorschub. Die Oberfläche wird glatt."),
+    S("rueck", "plan", { r: 54 }, 20, "Fertig: Der Zylinder hat sein Maß."),
+  ]},
+  gewinde: { name: "Gewindedrehen", tail: 1, start: { B: 440, o: 0, r: 38 }, vor: "bett", zu: "plan", segs: [
+    ...[3, 5.5, 8].flatMap((d, i) => [
+      S("zu", "plan", { r: 32 - d }, 8, i ? "Etwas tiefer zustellen." : "Zustellen: nur wenig, denn das Gewinde entsteht in mehreren Schnitten."),
+      S("vor", "bett", { B: 298 }, 26, "Die Leitspindel zieht den Bettschlitten: pro Umdrehung genau eine Steigung."),
+      S("rueck", "plan", { r: 38 }, 40, "Der Drehmeißel hebt ab."),
+      S("rueck", "bett", { B: 440 }, 60, i < 2 ? "Die Maschine läuft rückwärts, der Bettschlitten fährt zurück." : "Fertig: Das Gewinde hat seine volle Tiefe."),
+    ]),
+  ]},
+  profil: { name: "Profildrehen", tail: 0, start: { B: 440, o: 0, r: 60 }, vor: "plan", zu: null, segs: [
+    S("an", "bett", { B: 360 }, 45, "Der Bettschlitten fährt an die richtige Stelle und wird festgeklemmt."),
+    S("vor", "plan", { r: 30 }, 5, "Der Formdrehmeißel sticht ein. Seine Form bildet sich im Werkstück ab."),
+    S("rueck", "plan", { r: 60 }, 25, "Fertig: Das Werkstück hat die Gegenform des Drehmeißels."),
+  ]},
+};
+
+const HOLDER = {
+  std: '<path d="M0,0 L10,2 L16,12 V34 H4 V14 Z" fill="var(--metal2)" class="o"/><path d="M0,0 L11,2 L8,14 L1,12 Z" fill="var(--insert)" class="o"/>',
+  gewinde: '<path d="M-5,10 H9 L16,18 V34 H4 V24 L-5,18 Z" fill="var(--metal2)" class="o"/><path d="M0,0 L6.5,11 H-6.5 Z" fill="var(--insert)" class="o"/>',
+  profil: '<path d="M-18,24 V18 A18,18 0 0 1 18,18 V34 H2 Z" fill="var(--insert)" class="o"/>',
+};
+
+function setMode(m) {
+  mode = m; const M = MODES[m];
+  R = new Float32Array(END - Z0 + 1).fill(50); rough = new Uint8Array(R.length); td = new Float32Array(R.length);
+  if (m === "gewinde") for (let i = 0; i < R.length; i++) {
+    const x = Z0 + i;
+    if (x > 304) R[i] = Math.min(32, 24 + (END - x)); else if (x > 288) R[i] = 23;
+  }
+  ({ B, o, r } = M.start); rev = 0; segs = M.segs; si = 0; cutting = false;
+  $("holder").innerHTML = HOLDER[m] || HOLDER.std;
+  $("gTail").setAttribute("transform", `translate(${M.tail ? END - 3 : END + 86},0)`);
+  [...$("tabs").children].forEach(b => b.setAttribute("aria-pressed", b.dataset.m === m));
+  setPlay(false); draw(); info();
+}
+
+/* ---------- Bewegung und Abtrag ---------- */
+const val = k => k === "B" ? B : k === "o" ? o : r;
+function put(k, v) { if (k === "B") { if (mode === "gewinde") rev += (B - v) / P; B = v; } else if (k === "o") o = v; else r = v; }
+
+function advance(dt) {
+  const s = segs[si]; if (!s) return false;
+  const [k, z] = Object.entries(s.to)[0], d = z - val(k), m = s.v * dt;
+  const done = Math.abs(d) <= m;
+  put(k, done ? z : val(k) + Math.sign(d) * m);
+  if (mode !== "gewinde") rev += dt * .9;
+  cut();
+  return !done;
+}
+function cut() {
+  const X = B + o, i0 = Math.round(X - Z0); let hit = false;
+  const lower = (i, v) => { if (i >= 0 && i < R.length && R[i] > Math.max(0, v) + .01) { R[i] = Math.max(0, v); hit = true; return true; } };
+  if (mode === "gewinde") {
+    const d = 32 - r;
+    for (let i = i0 - 1; i <= i0 + 1; i++) if (d > 0 && i > 0 && i < td.length && R[i] > r && td[i] < d) { td[i] = d; hit = true; }
+  } else if (mode === "profil") {
+    for (let q = -18; q <= 18; q++) lower(i0 + q, r + 18 - Math.sqrt(324 - q * q));
+  } else for (let q = 0; q < 10; q++) if (lower(i0 + q, r)) rough[i0 + q] = mode === "laengs" && r > 32 ? 1 : 0;
+  cutting = hit;
+}
+
+/* ---------- Zeichnen ---------- */
+const f = n => n.toFixed(1);
+const tri = (x, g, d) => { let u = ((x - g) % P + P * 1.5) % P - P / 2; return Math.max(0, d - Math.abs(u) * 1.73); };
+function draw() {
+  const X = B + o, tip = AX + r, top = [], bot = [];
+  const gB = 440 - P * rev;                       // Gewinderille an der Schneide, gegenüber um P/2 versetzt
+  let n = R.length - 1; while (n > 0 && R[n] < .6) n--;
+  let extra = "";
+  for (let i = 0; i <= n; i++) {
+    const x = Z0 + i, t = td[i];
+    top.push(`${x},${f(AX - R[i] + (t ? tri(x, gB - P / 2, t) : 0))}`);
+    bot.push(`${x},${f(AX + R[i] - (t ? tri(x, gB, t) : 0))}`);
+    if (i && Math.abs(R[i] - R[i - 1]) > 2.5) { const m = Math.max(R[i], R[i - 1]); extra += `M${x},${AX - m}V${AX + m}`; }
+  }
+  let rl = "";
+  for (let i = 3; i < n; i += 6) if (rough[i]) rl += `M${Z0 + i},${f(AX - R[i])}V${f(AX + R[i])}`;
+  let th = "";
+  if (td.some(v => v > 0)) for (let g = gB - Math.floor((gB - Z0) / P) * P; g < END + P; g += P) {
+    const i = Math.round(g - Z0); if (!td[i]) continue;
+    const q = R[i] - td[i]; let p = "";
+    for (let a = 0; a <= 8; a++) { const w = a / 8 * Math.PI; p += `${a ? "L" : "M"}${f(g - P / 2 + P * w / (2 * Math.PI))},${f(AX - q * Math.cos(w))}`; }
+    th += p;
+  }
+  let mk = "";                                     // Kreidestriche machen die Drehung sichtbar
+  for (const off of [0, .5]) {
+    let e = n; while (e > 20 && R[e] < 20) e--;
+    const a = ((rev + off) % 1 + 1) % 1 * 2 * Math.PI - Math.PI / 2;
+    if (Math.cos(a) > .1) { mk += "M" + Array.from({ length: 13 }, (_, j) => { const i = 18 + Math.round(j * (e - 18) / 12); return `${Z0 + i},${f(AX + R[i] * Math.sin(a))}`; }).join("L"); }
+  }
+  $("work").innerHTML = `<path d="M${top.join("L")}L${bot.reverse().join("L")}Z" fill="url(#gw)" class="o"/>
+    <path d="${rl}" stroke="var(--ink)" stroke-width="1" opacity=".35"/><path d="${extra}" stroke="var(--ink)" stroke-width="1.2"/>
+    <path d="${th}" fill="none" stroke="var(--ink)" stroke-width="1.6" opacity=".7"/>
+    ${mode === "gewinde" ? "" : `<path d="${mk}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-dasharray="7 5" opacity=".55"/>`}`;
+  let jb = "", jf = "";
+  for (let j = 0; j < 3; j++) {
+    const a = (rev + j / 3) * 2 * Math.PI, y = AX + 64 * Math.sin(a), h = 30 * Math.abs(Math.sin(a)) + 20 * Math.abs(Math.cos(a));
+    const s = `<rect x="188" y="${f(y - h / 2)}" width="28" height="${f(h)}" rx="2" fill="var(--metal2)" class="o"/>`;
+    Math.cos(a) > 0 ? jf += s : jb += s;
+  }
+  $("jawB").innerHTML = jb; $("jawF").innerHTML = jf;
+  $("gBett").setAttribute("transform", `translate(${f(B)},0)`);
+  $("gPlan").setAttribute("transform", `translate(${f(B)},${f(tip)})`);
+  $("gOber").setAttribute("transform", `translate(${f(X)},${f(tip)})`);
+  $("gTool").setAttribute("transform", `translate(${f(X)},${f(tip)})`);
+  const s = playing ? segs[si] : null;
+  const w = rev * 7;
+  if (mode === "gewinde") $("leitG").setAttribute("stroke-dashoffset", f(-w * 2));
+  else if (s && s.k === "vor") { const y = f(284.5 + 3 * Math.sin(rev * 5)); $("zugG").setAttribute("y1", y); $("zugG").setAttribute("y2", y); }
+  $("chip").setAttribute("d", cutting && s ? (() => { const c = Math.sin(rev * 9) * 2; return `M${f(X + 2)},${f(tip + 2)}q${f(10 + c)},-2 12,8t${f(8 - c)},9t10,-3`; })() : "");
+  $("rotA").style.display = playing ? "" : "none";
+  $("rotA").setAttribute("d", mode === "gewinde" && s && s.k === "rueck" && s.s === "bett" ? "M232,156V108" : "M232,104V152");
+  drawArrow(s, X, tip); drawNums(X, tip);
+  for (const [id, sl] of [["gBett", "bett"], ["gPlan", "plan"], ["gOber", "ober"]]) $(id).firstElementChild.classList.toggle("act", !!s && s.s === sl);
+}
+function drawArrow(s, X, tip) {
+  const a = $("movA"); if (!s) { a.style.display = "none"; return; }
+  a.style.display = ""; a.setAttribute("stroke", "var(--ink)");
+  const [k, z] = Object.entries(s.to)[0], dir = Math.sign(z - val(k)) || -1;
+  a.setAttribute("d", k === "r" ? (dir < 0 ? `M${f(X + 51)},${f(tip + 66)}v-34` : `M${f(X + 51)},${f(tip + 34)}v34`)
+    : (dir < 0 ? `M${f(X + 41)},${f(tip + 18)}h-17` : `M${f(X + 22)},${f(tip + 18)}h17`));
+}
+const num = (n, x, y, lx, ly) => `<g class="num">${lx ? `<line x1="${f(x)}" y1="${f(y)}" x2="${f(lx)}" y2="${f(ly)}"/>` : ""}<circle cx="${f(x)}" cy="${f(y)}" r="19"/><text x="${f(x)}" y="${f(y + 10)}">${n}</text></g>`;
+function drawNums(X, tip) {
+  const T = MODES[mode].tail ? END - 3 : END + 86;
+  $("nums").innerHTML = num(1, 62, 130) + num(2, 160, 130) + num(3, B + 67, 58) + num(4, B + 8, tip + 98) + num(5, X + 62, tip + 52)
+    + num(6, T + 142, 130) + num(7, 655, 236, 640, 264) + num(8, 655, 318, 640, 287) + num(9, X - 34, tip + 34, X + 5, tip + 12) + num(10, 560, 188);
+}
+
+/* ---------- Namen und Selbstkontrolle ---------- */
+const open = new Set();
+const shown = n => $("names").checked || open.has(n);
+const nameOf = n => PARTS.find(p => p[0] === n)[1];
+function info() {
+  const M = MODES[mode], s = segs[si], on = playing && s;
+  const set = (id, act, sl, text) => { const e = $(id); e.classList.toggle("on", !!act); e.style.setProperty("--c", sl ? `var(--${sl})` : "var(--ink)"); e.lastElementChild.textContent = text; };
+  const all = $("names").checked, nm = sl => sl ? (all ? nameOf(NO[sl]) : "?") : "keine";
+  set("mS", on && s.k !== "an", null, all ? "Werkstück" : "?");
+  set("mV", on && s.k === "vor", all && M.vor, nm(M.vor));
+  set("mZ", on && s.k === "zu", all && M.zu, nm(M.zu));
+  let t = s ? s.t : segs[segs.length - 1].t;
+  if (!on && si === 0) t = `${M.name}: Tippe auf Start.`;
+  if (!all) for (const p of PARTS) t = t.replaceAll(p[1], p[0] === 9 ? p[1] : "?");
+  $("txt").textContent = t;
+}
+function legend() {
+  const all = $("names").checked;
+  $("hint").textContent = all ? "Die Nummern findest du in der Übersicht." : "Überlege zuerst. Tippe dann auf eine Nummer und prüfe dich.";
+  $("legend").innerHTML = PARTS.map(([n, t, c]) => `<button type="button" data-n="${n}"${c ? ` style="--c:var(--${c})"` : ""}><i>${n}</i>${shown(n) ? t : "?"}</button>`).join("");
+}
+$("legend").onclick = e => { const b = e.target.closest("[data-n]"); if (!b || $("names").checked) return; const n = +b.dataset.n; open.has(n) ? open.delete(n) : open.add(n); legend(); };
+$("names").onchange = () => { open.clear(); legend(); info(); };
+
+/* ---------- Ablauf ---------- */
+function setPlay(p) { playing = p; if (!p) { single = false; cutting = false; } $("play").textContent = p ? "Pause" : si > 0 && si < segs.length ? "Weiter" : "Start"; }
+let last = 0;
+function loop(now) {
+  if (!playing) return;
+  let dt = Math.min(.05, (now - last) / 1000) * ($("slow").checked ? .4 : 1); last = now;
+  while (dt > 0 && playing) {
+    const h = Math.min(dt, 1 / 120); dt -= h;
+    if (!advance(h)) { si++; if (single || si >= segs.length) setPlay(false); info(); }
+  }
+  draw();
+  if (playing) requestAnimationFrame(loop);
+}
+function start(one) {
+  if (si >= segs.length) setMode(mode);
+  single = one; setPlay(true); info(); last = performance.now(); requestAnimationFrame(loop);
+}
+$("play").onclick = () => { if (playing) { setPlay(false); draw(); info(); } else start(false); };
+$("step").onclick = () => { if (!playing) start(true); };
+$("reset").onclick = () => setMode(mode);
+$("tabs").innerHTML = Object.entries(MODES).map(([k, m]) => `<button type="button" data-m="${k}">${m.name.replace("drehen", "&shy;drehen")}</button>`).join("");
+$("tabs").onclick = e => { const b = e.target.closest("[data-m]"); if (b) setMode(b.dataset.m); };
+legend(); setMode("plan");
+</script>
+</body>
+</html>

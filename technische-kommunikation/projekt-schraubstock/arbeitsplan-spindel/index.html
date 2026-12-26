@@ -47,6 +47,11 @@ h2{margin:6px 0 0;font-family:var(--f-display);font-weight:700;font-size:22px}
 .calc>div{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px}
 .calc h3{margin:0 0 6px;font-family:var(--f-display);font-weight:600;font-size:17px}
 .calc dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 14px}
+.bruch{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:3px 4px;line-height:1.25}
+.bruch>span{padding:0 5px;white-space:nowrap}
+.bruch>span+span{border-top:1.5px solid currentColor;padding-top:2px}
+sub{line-height:0}
+.calc dl{align-items:center}
 .calc dt{color:var(--muted)} .calc dd{margin:0}
 .foot{font-size:13px;color:var(--muted)}
 @media (max-width:760px){
@@ -81,10 +86,10 @@ h2{margin:6px 0 0;font-family:var(--f-display);font-weight:700;font-size:22px}
 </div>
 
 <h2>Schnittgeschwindigkeit und Drehzahl</h2>
-<div class="note"><p>Tabellenbuch <span class="l">S. 352</span>, untere Tabelle (HSS), Automatenstahl bis 570 N/mm². Formel: <span class="l">n = v<sub>c</sub> : (π · d)</span></p></div>
+<div class="note"><p>Tabellenbuch <span class="l">S. 352</span>, untere Tabelle (HSS), Automatenstahl bis 570 N/mm². Formel: <span class="l">n = <span class="bruch"><span>v<sub>c</sub></span><span>π · d</span></span></span></p></div>
 <div class="calc">
-  <div><h3>Schritt 6: Schruppen</h3><dl><dt>Gegeben</dt><dd class="l">v<sub>c</sub> = 35 m/min<br>d = 25 mm = 0,025 m</dd><dt>Gesucht</dt><dd class="l">n in 1/min</dd><dt>Rechnung</dt><dd class="l">n = 35 : (3,14 · 0,025)<br>n = 446 1/min</dd></dl></div>
-  <div><h3>Schritt 7: Schlichten</h3><dl><dt>Gegeben</dt><dd class="l">v<sub>c</sub> = 45 m/min<br>d = 17 mm = 0,017 m</dd><dt>Gesucht</dt><dd class="l">n in 1/min</dd><dt>Rechnung</dt><dd class="l">n = 45 : (3,14 · 0,017)<br>n = 843 1/min</dd></dl></div>
+  <div><h3>Schritt 6: Schruppen</h3><dl><dt>Gegeben</dt><dd class="l">v<sub>c</sub> = 35 m/min<br>d = 25 mm = 0,025 m</dd><dt>Gesucht</dt><dd class="l">n in 1/min</dd><dt>Rechnung</dt><dd class="l">n = <span class="bruch"><span>35 m/min</span><span>3,14 · 0,025 m</span></span><br>n = 446 1/min</dd></dl></div>
+  <div><h3>Schritt 7: Schlichten</h3><dl><dt>Gegeben</dt><dd class="l">v<sub>c</sub> = 45 m/min<br>d = 17 mm = 0,017 m</dd><dt>Gesucht</dt><dd class="l">n in 1/min</dd><dt>Rechnung</dt><dd class="l">n = <span class="bruch"><span>45 m/min</span><span>3,14 · 0,017 m</span></span><br>n = 843 1/min</dd></dl></div>
   <div><h3>Warum ist die Drehzahl beim Schlichten höher?</h3><span class="l">Die Schnittgeschwindigkeit ist höher (45 statt 35 m/min) und der Durchmesser ist kleiner (17 statt 25 mm).</span></div>
 </div>
 <p class="foot">Seitenangaben: Tabellenbuch Metall, 50. Auflage.</p>
